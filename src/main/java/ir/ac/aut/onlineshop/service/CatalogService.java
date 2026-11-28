@@ -13,11 +13,11 @@ import ir.ac.aut.onlineshop.model.ProductFilter;
 import ir.ac.aut.onlineshop.model.ProductUpdate;
 import ir.ac.aut.onlineshop.model.Rating;
 import ir.ac.aut.onlineshop.model.SortOption;
+import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
-import java.time.Clock;
 import java.util.UUID;
 
 /** Read-only public catalog plus restricted administrator operations. */
@@ -62,8 +62,8 @@ public final class CatalogService {
         requireActiveCategory(draft.categoryId());
         Product product = new Product(UUID.randomUUID().toString(), draft, clock.instant());
         data.saveProduct(product);
-        data.appendInventoryChange(new InventoryChange(UUID.randomUUID().toString(), product.id(), product.stock(),
-                product.stock(), InventoryChangeReason.CREATE_PRODUCT, actor,
+        data.appendInventoryChange(new InventoryChange(UUID.randomUUID().toString(),
+                product.id(), product.stock(), product.stock(), InventoryChangeReason.CREATE_PRODUCT, actor,
                 clock.instant()));
         return product.id();
     }

@@ -7,10 +7,10 @@ import ir.ac.aut.onlineshop.model.Order;
 import ir.ac.aut.onlineshop.model.OrderLine;
 import ir.ac.aut.onlineshop.model.Product;
 import ir.ac.aut.onlineshop.model.User;
+import java.time.Clock;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.time.Clock;
 import java.util.UUID;
 
 /** Inventory audit, administrator updates, and order reservation/release. */
@@ -106,7 +106,7 @@ public final class InventoryService {
     private void changeStock(
             Product product, int delta, InventoryChangeReason reason, String actor) {
         product.adjustStock(delta);
-        data.appendInventoryChange(new InventoryChange(UUID.randomUUID().toString(), product.id(), delta, product.stock(),
-                reason, actor, clock.instant()));
+        data.appendInventoryChange(new InventoryChange(UUID.randomUUID().toString(),
+                product.id(), delta, product.stock(), reason, actor, clock.instant()));
     }
 }

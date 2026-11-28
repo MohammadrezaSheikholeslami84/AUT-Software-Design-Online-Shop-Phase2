@@ -4,9 +4,9 @@ import ir.ac.aut.onlineshop.model.DomainException;
 import ir.ac.aut.onlineshop.model.Session;
 import ir.ac.aut.onlineshop.model.User;
 import java.security.SecureRandom;
+import java.time.Clock;
 import java.time.Duration;
 import java.util.Base64;
-import java.time.Clock;
 import java.util.UUID;
 
 /** Manages backup codes, recovery authorization and session invalidation. */
