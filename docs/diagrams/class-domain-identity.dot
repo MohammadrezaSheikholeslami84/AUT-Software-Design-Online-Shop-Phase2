@@ -1,0 +1,16 @@
+digraph G {
+graph [bgcolor="white", pad="0.18", nodesep="0.37", ranksep="0.52", fontname="DejaVu Sans", fontsize=13];
+node [shape=box, style="filled", fillcolor="#f0f5fa", color="#315775", fontname="DejaVu Sans", fontsize=12, margin="0.16,0.1"];
+edge [color="#36536b", fontname="DejaVu Sans", fontsize=10, arrowsize=0.75];
+rankdir=LR;
+User [label="«entity»\nUser"]; Address [label="«entity»\nAddress"]; Session [label="«entity»\nSession"]; ShoppingCart [label="«entity»\nShoppingCart"]; Order [label="«entity»\nOrder"]; AddressDetails [label="«value object»\nAddressDetails"]; Role [label="«enumeration»\nRole"]; RecoveryChallenge [label="«record»\nRecoveryChallenge"];
+User -> Address [dir=both,arrowtail=diamond,arrowhead=none,taillabel="1",headlabel="0..*",label="addresses"];
+Address -> AddressDetails [taillabel="0..*",headlabel="1",label="details"];
+User -> ShoppingCart [arrowhead=none,taillabel="1",headlabel="1",label="ownerId"];
+User -> Session [arrowhead=none,taillabel="1",headlabel="0..*",label="userId"];
+User -> Order [arrowhead=none,taillabel="1",headlabel="0..*",label="customerId"];
+User -> RecoveryChallenge [arrowhead=none,taillabel="1",headlabel="0..*",label="userId"];
+User -> Role [style=dashed,label="role"];
+Order -> AddressDetails [taillabel="0..*",headlabel="0..1",label="shippingAddress\n(snapshot)"];
+
+}

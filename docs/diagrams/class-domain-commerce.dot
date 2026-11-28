@@ -1,0 +1,24 @@
+digraph G {
+graph [bgcolor="white", pad="0.18", nodesep="0.37", ranksep="0.52", fontname="DejaVu Sans", fontsize=13];
+node [shape=box, style="filled", fillcolor="#f0f5fa", color="#315775", fontname="DejaVu Sans", fontsize=12, margin="0.16,0.1"];
+edge [color="#36536b", fontname="DejaVu Sans", fontsize=10, arrowsize=0.75];
+rankdir=LR;
+Category [label="«entity»\nCategory"]; Product [label="«entity»\nProduct"]; CartLine [label="«value object»\nCartLine"]; OrderLine [label="«value object»\nOrderLine"]; Money [label="«value object»\nMoney"]; Order [label="«entity»\nOrder"]; ShoppingCart [label="«entity»\nShoppingCart"]; PaymentAttempt [label="«entity»\nPaymentAttempt"]; Review [label="«entity»\nReview"]; Rating [label="«record»\nRating"]; InventoryChange [label="«record»\nInventoryChange"]; User [label="«entity»\nUser"];
+Category -> Product [arrowhead=none,taillabel="1",headlabel="0..*",label="categoryId"];
+ShoppingCart -> CartLine [dir=both,arrowtail=diamond,arrowhead=none,taillabel="1",headlabel="0..*",label="lines"];
+Order -> OrderLine [dir=both,arrowtail=diamond,arrowhead=none,taillabel="1",headlabel="1..*",label="lines"];
+Order -> PaymentAttempt [arrowhead=none,taillabel="1",headlabel="0..*",label="orderId"];
+CartLine -> Product [arrowhead=none,taillabel="0..*",headlabel="1",label="productId"];
+OrderLine -> Product [arrowhead=none,taillabel="0..*",headlabel="1",label="productId"];
+Product -> Review [arrowhead=none,taillabel="1",headlabel="0..*",label="productId"];
+Product -> Rating [arrowhead=none,taillabel="1",headlabel="0..*",label="productId"];
+User -> Review [arrowhead=none,taillabel="1",headlabel="0..*",label="authorId"];
+User -> Rating [arrowhead=none,taillabel="1",headlabel="0..*",label="customerId"];
+Product -> InventoryChange [arrowhead=none,taillabel="1",headlabel="0..*",label="productId"];
+Product -> Money [style=dashed,label="price"];
+CartLine -> Money [style=dashed,label="unitPrice"];
+OrderLine -> Money [style=dashed,label="unitPrice"];
+Order -> Money [style=dashed,label="amount"];
+PaymentAttempt -> Money [style=dashed,label="requestedAmount"];
+
+}

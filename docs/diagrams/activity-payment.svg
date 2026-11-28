@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="735" viewBox="0 0 1320 735">
+<defs>
+<marker id="arrow" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L8,4 L0,8 Z" fill="#315775"/></marker>
+<marker id="open" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#315775" stroke-width="1.5"/></marker>
+<marker id="triangle" markerWidth="14" markerHeight="14" refX="13" refY="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L13,7 L1,13 Z" fill="white" stroke="#315775" stroke-width="1.5"/></marker>
+<marker id="diamond" markerWidth="16" markerHeight="12" refX="1" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,6 L8,1 L15,6 L8,11 Z" fill="#315775" stroke="#315775"/></marker>
+</defs><rect width="100%" height="100%" fill="white"/>
+<rect x="5" y="90" width="650" height="640" rx="8" fill="#f9fbfd" stroke="#d1dce4" stroke-width="1"/>
+<text x="20" y="115" font-family="DejaVu Sans, sans-serif" font-size="17" text-anchor="start" font-weight="bold" fill="#587086">A  ·  Payment request</text>
+<rect x="665" y="90" width="650" height="640" rx="8" fill="#f9fbfd" stroke="#d1dce4" stroke-width="1"/>
+<text x="680" y="115" font-family="DejaVu Sans, sans-serif" font-size="17" text-anchor="start" font-weight="bold" fill="#587086">B  ·  Payment verification</text>
+<circle cx="660" cy="12" r="8" fill="#172e43"/>
+<path d="M660,20 L660,29" fill="none" stroke="#315775" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M660,29.0 L774.0,51 L660,73.0 L546.0,51 Z" fill="#f0f5fa" stroke="#315775" stroke-width="1.4"/>
+<text x="660" y="56.78" font-family="DejaVu Sans, sans-serif" font-size="17" text-anchor="middle" font-weight="normal" fill="#172e43">Payment action?</text>
+<path d="M546,51 L333,51 L333,123" fill="none" stroke="#315775" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="432" y="45" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="normal" fill="#172e43">[request]</text>
+<path d="M774,51 L995,51 L995,123" fill="none" stroke="#315775" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="888" y="45" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="normal" fill="#172e43">[refresh]</text>
+<path d="M333,167 L333,181" fill="none" stroke="#315775" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M173,145 L55,145 L55,194" fill="none" stroke="#315775" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
+<text x="111" y="137" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="normal" fill="#172e43">[invalid]</text>
+<circle cx="55" cy="207" r="13" fill="white" stroke="#315775" stroke-width="1.5"/>
+<text x="55" y="212" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="bold" fill="#172e43">E1</text>
+<path d="M333,237 L333,249" fill="none" stroke="#315775" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="355" y="248" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="normal" fill="#172e43">[no]</text>
+<path d="M473,209 L595,209 L595,425 L343,425" fill="none" stroke="#315775" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="535" y="201" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="normal" fill="#172e43">[yes]</text>
+<path d="M333,301 L333,311" fill="none" stroke="#315775" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="355" y="309" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="normal" fill="#172e43">[no]</text>
+<path d="M462,275 L544,275 L544,358 L343,358" fill="none" stroke="#315775" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="506" y="267" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="normal" fill="#172e43">[yes]</text>
+<path d="M333,347 L333,351" fill="none" stroke="#315775" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M333,351.0 L343.0,358 L333,365.0 L323.0,358 Z" fill="#f0f5fa" stroke="#315775" stroke-width="1.4"/>
+<text x="333" y="363.44" font-family="DejaVu Sans, sans-serif" font-size="16" text-anchor="middle" font-weight="normal" fill="#172e43"></text>
+<path d="M333,365 L333,369" fill="none" stroke="#315775" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M333,417 L333,419" fill="none" stroke="#315775" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M333,419.0 L343.0,425 L333,431.0 L323.0,425 Z" fill="#f0f5fa" stroke="#315775" stroke-width="1.4"/>
+<text x="333" y="430.44" font-family="DejaVu Sans, sans-serif" font-size="16" text-anchor="middle" font-weight="normal" fill="#172e43"></text>
+<path d="M333,431 L333,433" fill="none" stroke="#315775" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M333,477 L333,491" fill="none" stroke="#315775" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M193,517 L92,517 L92,559" fill="none" stroke="#315775" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="141" y="506" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="normal" fill="#172e43">[wait / invalid]</text>
+<circle cx="92" cy="570" r="11" fill="white" stroke="#315775" stroke-width="1.4"/><circle cx="92" cy="570" r="7.5" fill="#172e43"/>
+<path d="M333,543 L333,574" fill="none" stroke="#315775" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="438" y="563" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="normal" fill="#172e43">[approve / decline]</text>
+<path d="M333,618 L333,637" fill="none" stroke="#315775" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<circle cx="333" cy="650" r="13" fill="white" stroke="#315775" stroke-width="1.5"/>
+<text x="333" y="655" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="bold" fill="#172e43">V</text>
+<rect x="173.0" y="123.0" width="320" height="44" rx="10" fill="#f0f5fa" stroke="#315775" stroke-width="1.3"/>
+<text x="333" y="141.26" font-family="DejaVu Sans, sans-serif" font-size="17" text-anchor="middle" font-weight="normal" fill="#172e43">requestPayment(): validate</text>
+<text x="333" y="160.3" font-family="DejaVu Sans, sans-serif" font-size="17" text-anchor="middle" font-weight="normal" fill="#172e43">order ownership and status</text>
+<path d="M333,181.0 L473.0,209 L333,237.0 L193.0,209 Z" fill="#f0f5fa" stroke="#315775" stroke-width="1.4"/>
+<text x="333" y="205.48" font-family="DejaVu Sans, sans-serif" font-size="16" text-anchor="middle" font-weight="normal" fill="#172e43">Pending attempt</text>
+<text x="333" y="223.4" font-family="DejaVu Sans, sans-serif" font-size="16" text-anchor="middle" font-weight="normal" fill="#172e43">exists?</text>
+<path d="M333,249.0 L462.0,275 L333,301.0 L204.0,275 Z" fill="#f0f5fa" stroke="#315775" stroke-width="1.4"/>
+<text x="333" y="280.44" font-family="DejaVu Sans, sans-serif" font-size="16" text-anchor="middle" font-weight="normal" fill="#172e43">Stock reserved?</text>
+<rect x="203.0" y="311.0" width="260" height="36" rx="10" fill="#f0f5fa" stroke="#315775" stroke-width="1.3"/>
+<text x="333" y="334.78" font-family="DejaVu Sans, sans-serif" font-size="17" text-anchor="middle" font-weight="normal" fill="#172e43">inventory.reserve(order)</text>
+<rect x="163.0" y="369.0" width="340" height="48" rx="10" fill="#f0f5fa" stroke="#315775" stroke-width="1.3"/>
+<text x="333" y="389.48" font-family="DejaVu Sans, sans-serif" font-size="16" text-anchor="middle" font-weight="normal" fill="#172e43">gateway.request(orderId, amount)</text>
+<text x="333" y="407.4" font-family="DejaVu Sans, sans-serif" font-size="16" text-anchor="middle" font-weight="normal" fill="#172e43">Create and save PENDING attempt</text>
+<rect x="181.0" y="433.0" width="304" height="44" rx="10" fill="#f0f5fa" stroke="#315775" stroke-width="1.3"/>
+<text x="333" y="460.78" font-family="DejaVu Sans, sans-serif" font-size="17" text-anchor="middle" font-weight="normal" fill="#172e43">Display reference and amount</text>
+<path d="M333,491.0 L473.0,517 L333,543.0 L193.0,517 Z" fill="#f0f5fa" stroke="#315775" stroke-width="1.4"/>
+<text x="333" y="522.44" font-family="DejaVu Sans, sans-serif" font-size="16" text-anchor="middle" font-weight="normal" fill="#172e43">Sandbox decision?</text>
+<rect x="153.0" y="574.0" width="360" height="44" rx="10" fill="#f0f5fa" stroke="#315775" stroke-width="1.3"/>
+<text x="333" y="592.48" font-family="DejaVu Sans, sans-serif" font-size="16" text-anchor="middle" font-weight="normal" fill="#172e43">simulateSettlement(reference,</text>
+<text x="333" y="610.4000000000001" font-family="DejaVu Sans, sans-serif" font-size="16" text-anchor="middle" font-weight="normal" fill="#172e43">approved)</text>
+<path d="M1155,145 L1265,145 L1265,185" fill="none" stroke="#315775" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
+<text x="1211" y="137" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="normal" fill="#172e43">[invalid]</text>
+<circle cx="1265" cy="198" r="13" fill="white" stroke="#315775" stroke-width="1.5"/>
+<text x="1265" y="203" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="bold" fill="#172e43">E2</text>
+<path d="M995,167 L995,172" fill="none" stroke="#315775" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<circle cx="728" cy="179" r="13" fill="white" stroke="#315775" stroke-width="1.5"/>
+<text x="728" y="184" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="bold" fill="#172e43">V</text>
+<path d="M741,179 L985,179" fill="none" stroke="#315775" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M995,172.0 L1005.0,179 L995,186.0 L985.0,179 Z" fill="#f0f5fa" stroke="#315775" stroke-width="1.4"/>
+<text x="995" y="184.44" font-family="DejaVu Sans, sans-serif" font-size="16" text-anchor="middle" font-weight="normal" fill="#172e43"></text>
+<path d="M995,186 L995,189" fill="none" stroke="#315775" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M995,233 L995,242" fill="none" stroke="#315775" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M995,298 L995,312" fill="none" stroke="#315775" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="1018" y="308" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="normal" fill="#172e43">[no]</text>
+<path d="M1130,270 L1308,270 L1308,615 L1280,615" fill="none" stroke="#315775" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="1194" y="262" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="normal" fill="#172e43">[yes]</text>
+<path d="M995,352 L995,364" fill="none" stroke="#315775" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M1105,390 L1290,390 L1290,600 L1270,600 L1270,608" fill="none" stroke="#315775" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="1175" y="382" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="normal" fill="#172e43">[no]</text>
+<path d="M995,416 L995,430" fill="none" stroke="#315775" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="1020" y="426" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="normal" fill="#172e43">[yes]</text>
+<path d="M995,500 L995,516 L825,516 L825,533" fill="none" stroke="#315775" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="875" y="508" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="normal" fill="#172e43">[no]</text>
+<path d="M995,500 L995,516 L1155,516 L1155,533" fill="none" stroke="#315775" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="1114" y="508" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="normal" fill="#172e43">[yes]</text>
+<path d="M825,587 L825,615 L985,615" fill="none" stroke="#315775" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M1155,587 L1155,600 L995,600 L995,608" fill="none" stroke="#315775" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M1270,608.0 L1280.0,615 L1270,622.0 L1260.0,615 Z" fill="#f0f5fa" stroke="#315775" stroke-width="1.4"/>
+<text x="1270" y="620.44" font-family="DejaVu Sans, sans-serif" font-size="16" text-anchor="middle" font-weight="normal" fill="#172e43"></text>
+<path d="M1260,615 L1005,615" fill="none" stroke="#315775" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M995,608.0 L1005.0,615 L995,622.0 L985.0,615 Z" fill="#f0f5fa" stroke="#315775" stroke-width="1.4"/>
+<text x="995" y="620.44" font-family="DejaVu Sans, sans-serif" font-size="16" text-anchor="middle" font-weight="normal" fill="#172e43"></text>
+<path d="M995,622 L995,628" fill="none" stroke="#315775" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M995,672 L995,690" fill="none" stroke="#315775" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<circle cx="995" cy="701" r="11" fill="white" stroke="#315775" stroke-width="1.4"/><circle cx="995" cy="701" r="7.5" fill="#172e43"/>
+<rect x="835.0" y="123.0" width="320" height="44" rx="10" fill="#f0f5fa" stroke="#315775" stroke-width="1.3"/>
+<text x="995" y="141.48" font-family="DejaVu Sans, sans-serif" font-size="16" text-anchor="middle" font-weight="normal" fill="#172e43">refreshMyPayment(): validate</text>
+<text x="995" y="159.4" font-family="DejaVu Sans, sans-serif" font-size="16" text-anchor="middle" font-weight="normal" fill="#172e43">order ownership and reference</text>
+<rect x="825.0" y="189.0" width="340" height="44" rx="10" fill="#f0f5fa" stroke="#315775" stroke-width="1.3"/>
+<text x="995" y="207.48" font-family="DejaVu Sans, sans-serif" font-size="16" text-anchor="middle" font-weight="normal" fill="#172e43">verifyGatewayResult(reference)</text>
+<text x="995" y="225.4" font-family="DejaVu Sans, sans-serif" font-size="16" text-anchor="middle" font-weight="normal" fill="#172e43">Find existing attempt</text>
+<path d="M995,242.0 L1130.0,270 L995,298.0 L860.0,270 Z" fill="#f0f5fa" stroke="#315775" stroke-width="1.4"/>
+<text x="995" y="275.44" font-family="DejaVu Sans, sans-serif" font-size="16" text-anchor="middle" font-weight="normal" fill="#172e43">Already terminal?</text>
+<rect x="862.5" y="312.0" width="265" height="40" rx="10" fill="#f0f5fa" stroke="#315775" stroke-width="1.3"/>
+<text x="995" y="337.78" font-family="DejaVu Sans, sans-serif" font-size="17" text-anchor="middle" font-weight="normal" fill="#172e43">gateway.verify(reference)</text>
+<path d="M995,364.0 L1105.0,390 L995,416.0 L885.0,390 Z" fill="#f0f5fa" stroke="#315775" stroke-width="1.4"/>
+<text x="995" y="395.44" font-family="DejaVu Sans, sans-serif" font-size="16" text-anchor="middle" font-weight="normal" fill="#172e43">Settled?</text>
+<path d="M995,430.0 L1210.0,465 L995,500.0 L780.0,465 Z" fill="#f0f5fa" stroke="#315775" stroke-width="1.4"/>
+<text x="995" y="461.59" font-family="DejaVu Sans, sans-serif" font-size="15.5" text-anchor="middle" font-weight="normal" fill="#172e43">Approved, both amounts match,</text>
+<text x="995" y="478.95" font-family="DejaVu Sans, sans-serif" font-size="15.5" text-anchor="middle" font-weight="normal" fill="#172e43">order pending and reserved?</text>
+<rect x="670.0" y="533.0" width="310" height="54" rx="10" fill="#f0f5fa" stroke="#315775" stroke-width="1.3"/>
+<text x="825" y="548.6899999999999" font-family="DejaVu Sans, sans-serif" font-size="14.5" text-anchor="middle" font-weight="normal" fill="#172e43">inventory.release(order,</text>
+<text x="825" y="564.93" font-family="DejaVu Sans, sans-serif" font-size="14.5" text-anchor="middle" font-weight="normal" fill="#172e43">FAILED_PAYMENT_RELEASE)</text>
+<text x="825" y="581.17" font-family="DejaVu Sans, sans-serif" font-size="14.5" text-anchor="middle" font-weight="normal" fill="#172e43">payment.finish(FAILED)</text>
+<rect x="1030.0" y="533.0" width="250" height="54" rx="10" fill="#f0f5fa" stroke="#315775" stroke-width="1.3"/>
+<text x="1155" y="556.7" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="normal" fill="#172e43">order.markPaid()</text>
+<text x="1155" y="573.5" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="normal" fill="#172e43">payment.finish(SUCCEEDED)</text>
+<rect x="830.0" y="628.0" width="330" height="44" rx="10" fill="#f0f5fa" stroke="#315775" stroke-width="1.3"/>
+<text x="995" y="655.78" font-family="DejaVu Sans, sans-serif" font-size="17" text-anchor="middle" font-weight="normal" fill="#172e43">Return and display PaymentView</text>
+<circle cx="45" cy="678" r="13" fill="white" stroke="#315775" stroke-width="1.5"/>
+<text x="45" y="683" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="bold" fill="#172e43">E1</text>
+<circle cx="45" cy="707" r="13" fill="white" stroke="#315775" stroke-width="1.5"/>
+<text x="45" y="712" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="bold" fill="#172e43">E2</text>
+<path d="M58,678 L100,678 L100,682" fill="none" stroke="#315775" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M58,707 L100,707 L100,702" fill="none" stroke="#315775" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M100,682.0 L115.0,692 L100,702.0 L85.0,692 Z" fill="#f0f5fa" stroke="#315775" stroke-width="1.4"/>
+<text x="100" y="697.44" font-family="DejaVu Sans, sans-serif" font-size="16" text-anchor="middle" font-weight="normal" fill="#172e43"></text>
+<path d="M115,692 L135,692" fill="none" stroke="#315775" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="135.0" y="674.0" width="260" height="36" rx="10" fill="#f0f5fa" stroke="#315775" stroke-width="1.3"/>
+<text x="265" y="697.1" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="normal" fill="#172e43">CLI error; return to menu</text>
+<path d="M395,692 L425,692" fill="none" stroke="#315775" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<circle cx="436" cy="692" r="11" fill="white" stroke="#315775" stroke-width="1.4"/><circle cx="436" cy="692" r="7.5" fill="#172e43"/>
+<text x="643" y="723" font-family="DejaVu Sans, sans-serif" font-size="12" text-anchor="end" font-weight="normal" fill="#587086">V: verification    E1 / E2: validation error</text>
+</svg>

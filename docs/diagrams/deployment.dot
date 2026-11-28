@@ -1,0 +1,9 @@
+digraph G {
+graph [bgcolor="white", pad="0.18", nodesep="0.37", ranksep="0.52", fontname="DejaVu Sans", fontsize=13];
+node [shape=box, style="filled", fillcolor="#f0f5fa", color="#315775", fontname="DejaVu Sans", fontsize=12, margin="0.16,0.1"];
+edge [color="#36536b", fontname="DejaVu Sans", fontsize=10, arrowsize=0.75];
+rankdir=TB; node [shape=box];
+subgraph cluster_host {label="«device»  Developer / user computer"; color="#315775"; style="rounded"; terminal [label="«execution environment»\nTerminal / console",fillcolor="#ecf4fa"]; subgraph cluster_jvm {label="«execution environment»  Java 17+ JVM"; color="#7293ac"; style="rounded"; artifact [shape=note,label="«artifact»\nonline-shop classes / Maven JAR\nMain, CLI, Model, Service"]; heap [label="«execution environment resource»\nJVM heap\nInMemoryStore Maps and List\nSimulatedPaymentGateway Maps"]; artifact->heap [label="reads / writes in process"]; } terminal->artifact [label="stdin / stdout (local)",dir=both]; }
+user [shape=plaintext,label="User\n(customer / admin)"]; user->terminal [dir=both,label="keyboard / display"];
+
+}
