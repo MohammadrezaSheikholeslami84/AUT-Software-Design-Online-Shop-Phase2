@@ -6,17 +6,21 @@ import ir.ac.aut.onlineshop.model.User;
 import java.security.SecureRandom;
 import java.time.Duration;
 import java.util.Base64;
+import java.time.Clock;
+import java.util.UUID;
 
 /** Manages backup codes, recovery authorization and session invalidation. */
 final class RecoveryService {
     private static final Duration RECOVERY_VALIDITY = Duration.ofMinutes(15);
-    private final InMemoryStore store;
+    private final RecoveryData data;
+    private final Clock clock;
     private final AccessControl access;
     private final PasswordHasher hasher;
     private final SecureRandom recoveryRandom = new SecureRandom();
 
-    RecoveryService(InMemoryStore store, AccessControl access, PasswordHasher hasher) {
-        this.store = store;
+    RecoveryService(RecoveryData data, Clock clock, AccessControl access, PasswordHasher hasher) {
+        this.data = data;
+        this.clock = clock;
         this.access = access;
         this.hasher = hasher;
     }
@@ -32,8 +36,7 @@ final class RecoveryService {
         recoveryRandom.nextBytes(bytes);
         String code = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
         user.setRecoveryCodeDigest(hasher.hash(code));
-        store.recoveryChallenges.values().removeIf(challenge ->
-                challenge.userId().equals(user.id()));
+        data.removeChallengesForUser(user.id());
         return code;
     }
 
@@ -46,32 +49,31 @@ final class RecoveryService {
                 || recoveryCode == null || recoveryCode.isBlank()) {
             throw new DomainException("Invalid recovery credentials");
         }
-        User user = store.users.values().stream()
+        User user = data.listUsers().stream()
                 .filter(candidate -> ContactDirectory.matches(candidate, registeredContact))
                 .findFirst().orElse(null);
         if (user == null || !user.isActive()
                 || !user.matchesRecoveryCode(recoveryCode, hasher::verify)) {
             throw new DomainException("Invalid recovery credentials");
         }
-        String token = store.nextId();
-        store.recoveryChallenges.put(token, new RecoveryChallenge(token, user.id(),
-                store.clock.instant().plus(RECOVERY_VALIDITY)));
+        String token = UUID.randomUUID().toString();
+        data.saveChallenge(new RecoveryChallenge(token, user.id(),
+                clock.instant().plus(RECOVERY_VALIDITY)));
         return token;
     }
 
     public void completeRecovery(String token, String newPassword) {
-        RecoveryChallenge challenge = store.recoveryChallenges.get(token);
-        if (challenge == null || !store.clock.instant().isBefore(challenge.expiresAt())) {
+        RecoveryChallenge challenge = data.findChallenge(token);
+        if (challenge == null || !clock.instant().isBefore(challenge.expiresAt())) {
             throw new DomainException("Recovery authorization is invalid or expired");
         }
         String digest = hasher.hash(newPassword);
-        User user = store.users.get(challenge.userId());
+        User user = data.findUser(challenge.userId());
         user.setPasswordDigest(digest);
         user.clearRecoveryCodeDigest();
-        store.recoveryChallenges.values().removeIf(current ->
-                current.userId().equals(challenge.userId()));
+        data.removeChallengesForUser(challenge.userId());
         // Invalidate all active sessions after a password reset.
-        for (Session session : store.sessions.values()) {
+        for (Session session : data.listSessions()) {
             if (session.userId().equals(challenge.userId())) {
                 session.invalidate();
             }

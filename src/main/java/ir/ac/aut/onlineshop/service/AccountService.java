@@ -8,17 +8,21 @@ import ir.ac.aut.onlineshop.model.Session;
 import ir.ac.aut.onlineshop.model.ShoppingCart;
 import ir.ac.aut.onlineshop.model.User;
 import java.util.List;
+import java.time.Clock;
+import java.util.UUID;
 
 /** Registration, session management, profile, address ownership and demo password recovery. */
 public final class AccountService {
-    private final InMemoryStore store;
+    private final AccountData data;
+    private final Clock clock;
     private final AccessControl access;
     private final PasswordHasher hasher;
     private final RecoveryService recovery;
 
-    AccountService(InMemoryStore store, AccessControl access, PasswordHasher hasher,
+    AccountService(AccountData data, Clock clock, AccessControl access, PasswordHasher hasher,
                    RecoveryService recovery) {
-        this.store = store;
+        this.data = data;
+        this.clock = clock;
         this.access = access;
         this.hasher = hasher;
         this.recovery = recovery;
@@ -39,9 +43,9 @@ public final class AccountService {
     private String createUser(String name, String email, String phone, String password, Role role) {
         String digest = hasher.hash(password);
         User user = new User(
-                store.nextId(), name, email, phone, digest, role, store.clock.instant());
-        store.users.put(user.id(), user);
-        store.carts.put(user.id(), new ShoppingCart(user.id()));
+                UUID.randomUUID().toString(), name, email, phone, digest, role, clock.instant());
+        data.saveUser(user);
+        data.saveCart(new ShoppingCart(user.id()));
         return user.id();
     }
 
@@ -50,20 +54,20 @@ public final class AccountService {
                 || password == null || password.isBlank()) {
             throw new IllegalArgumentException("Login credentials cannot be empty");
         }
-        User user = store.users.values().stream()
+        User user = data.listUsers().stream()
                 .filter(candidate -> ContactDirectory.matches(candidate, emailOrPhone))
                 .findFirst().orElse(null);
         if (user == null || !user.isActive() || !user.matchesPassword(password, hasher::verify)) {
             throw new DomainException("Invalid login credentials");
         }
-        String token = store.nextId();
-        store.sessions.put(token, new Session(token, user.id(), store.clock.instant()));
+        String token = UUID.randomUUID().toString();
+        data.saveSession(new Session(token, user.id(), clock.instant()));
         return token;
     }
 
     public void logout(String sessionToken) {
         access.requireAuthenticated(sessionToken);
-        store.sessions.get(sessionToken).invalidate();
+        data.findSession(sessionToken).invalidate();
     }
 
     public Profile viewProfile(String sessionToken) {
@@ -79,7 +83,7 @@ public final class AccountService {
 
     public String addAddress(String sessionToken, AddressDetails details, boolean defaultAddress) {
         User user = access.requireCustomer(sessionToken);
-        String id = store.nextId();
+        String id = UUID.randomUUID().toString();
         user.addAddress(id, details, defaultAddress);
         return id;
     }
@@ -114,7 +118,7 @@ public final class AccountService {
 
     private void validateContacts(String email, String phone, String ownId) {
         // Domain model validates contact syntax; service enforces global uniqueness.
-        for (User candidate : store.users.values()) {
+        for (User candidate : data.listUsers()) {
             if (candidate.id().equals(ownId)) {
                 continue;
             }

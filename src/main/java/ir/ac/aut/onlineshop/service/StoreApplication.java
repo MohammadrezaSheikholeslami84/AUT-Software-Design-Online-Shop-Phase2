@@ -19,20 +19,21 @@ public final class StoreApplication {
     }
 
     public StoreApplication(Clock clock) {
-        InMemoryStore store = new InMemoryStore(Objects.requireNonNull(clock));
+        Objects.requireNonNull(clock);
+        InMemoryStore store = new InMemoryStore();
         AccessControl access = new AccessControl(store);
         PasswordHasher hasher = new Pbkdf2PasswordHasher();
         simulator = new SimulatedPaymentGateway();
-        RecoveryService recovery = new RecoveryService(store, access, hasher);
-        accounts = new AccountService(store, access, hasher, recovery);
+        RecoveryService recovery = new RecoveryService(store, clock, access, hasher);
+        accounts = new AccountService(store, clock, access, hasher, recovery);
         // The sandbox administrator is seeded only during initial composition.
         accounts.bootstrapAdministrator("Demo Administrator", "admin@demo.local", "AdminPass123");
-        catalog = new CatalogService(store, access);
+        catalog = new CatalogService(store, clock, access);
         carts = new CartService(store, access, catalog);
-        inventory = new InventoryService(store, access, catalog);
-        orders = new OrderService(store, access, carts, inventory, catalog);
-        payments = new PaymentService(store, orders, inventory, simulator);
-        reviews = new ReviewService(store, access, catalog);
+        inventory = new InventoryService(store, clock, access, catalog);
+        orders = new OrderService(store, clock, access, carts, inventory, catalog);
+        payments = new PaymentService(store, clock, orders, inventory, simulator);
+        reviews = new ReviewService(store, clock, access, catalog);
     }
 
     public AccountService accounts() {

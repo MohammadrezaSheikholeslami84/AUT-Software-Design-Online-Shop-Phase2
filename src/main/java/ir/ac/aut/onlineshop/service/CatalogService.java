@@ -19,26 +19,30 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
+import java.time.Clock;
+import java.util.UUID;
 
 /** Read-only public catalog plus restricted administrator operations. */
 public final class CatalogService {
     private static final int MAX_SEARCH_LENGTH = 100;
-    private final InMemoryStore store;
+    private final CatalogData data;
+    private final Clock clock;
     private final AccessControl access;
 
-    CatalogService(InMemoryStore store, AccessControl access) {
-        this.store = store;
+    CatalogService(CatalogData data, Clock clock, AccessControl access) {
+        this.data = data;
+        this.clock = clock;
         this.access = access;
     }
 
     public String createCategory(String administratorToken, String name) {
         access.requireAdministrator(administratorToken);
-        if (name != null && store.categories.values().stream()
+        if (name != null && data.listCategorys().stream()
                 .anyMatch(category -> category.name().equalsIgnoreCase(name.trim()))) {
             throw new DomainException("Category name already exists");
         }
-        Category category = new Category(store.nextId(), name);
-        store.categories.put(category.id(), category);
+        Category category = new Category(UUID.randomUUID().toString(), name);
+        data.saveCategory(category);
         return category.id();
     }
 
@@ -48,7 +52,7 @@ public final class CatalogService {
     }
 
     public List<CategoryView> activeCategories() {
-        return store.categories.values().stream().filter(Category::isActive)
+        return data.listCategorys().stream().filter(Category::isActive)
                 .map(c -> new CategoryView(c.id(), c.name())).toList();
     }
 
@@ -56,11 +60,11 @@ public final class CatalogService {
         String actor = access.requireAdministrator(administratorToken).id();
         Objects.requireNonNull(draft);
         requireActiveCategory(draft.categoryId());
-        Product product = new Product(store.nextId(), draft, store.clock.instant());
-        store.products.put(product.id(), product);
-        store.changes.add(new InventoryChange(store.nextId(), product.id(), product.stock(),
+        Product product = new Product(UUID.randomUUID().toString(), draft, clock.instant());
+        data.saveProduct(product);
+        data.appendInventoryChange(new InventoryChange(UUID.randomUUID().toString(), product.id(), product.stock(),
                 product.stock(), InventoryChangeReason.CREATE_PRODUCT, actor,
-                store.clock.instant()));
+                clock.instant()));
         return product.id();
     }
 
@@ -103,7 +107,7 @@ public final class CatalogService {
             throw new IllegalArgumentException("Search text must contain at most 100 characters");
         }
         String query = term.trim().toLowerCase(Locale.ROOT);
-        return store.products.values().stream().filter(Product::isActive)
+        return data.listProducts().stream().filter(Product::isActive)
                 .filter(p -> requireCategory(p.categoryId()).isActive())
                 .filter(p -> (p.name() + " " + p.description() + " " + p.brand())
                         .toLowerCase(Locale.ROOT).contains(query))
@@ -115,7 +119,7 @@ public final class CatalogService {
         if (criteria.categoryId() != null) {
             requireActiveCategory(criteria.categoryId());
         }
-        return store.products.values().stream().filter(Product::isActive)
+        return data.listProducts().stream().filter(Product::isActive)
                 .filter(p -> requireCategory(p.categoryId()).isActive())
                 .filter(p -> criteria.categoryId() == null
                         || criteria.categoryId().equals(p.categoryId()))
@@ -149,11 +153,11 @@ public final class CatalogService {
 
     public List<ProductView> allForAdministrator(String administratorToken) {
         access.requireAdministrator(administratorToken);
-        return store.products.values().stream().map(this::project).toList();
+        return data.listProducts().stream().map(this::project).toList();
     }
 
     Product requireProduct(String productId) {
-        Product product = store.products.get(productId);
+        Product product = data.findProduct(productId);
         if (product == null) {
             throw new DomainException("Product not found");
         }
@@ -177,7 +181,7 @@ public final class CatalogService {
     }
 
     private Category requireCategory(String categoryId) {
-        Category category = store.categories.get(categoryId);
+        Category category = data.findCategory(categoryId);
         if (category == null) {
             throw new DomainException("Category not found");
         }
@@ -186,12 +190,12 @@ public final class CatalogService {
 
     private ProductView project(Product product) {
         Category category = requireCategory(product.categoryId());
-        List<Rating> productRatings = store.ratings.values().stream()
+        List<Rating> productRatings = data.listRatings().stream()
                 .filter(r -> r.productId().equals(product.id())).toList();
         double average = productRatings.stream().mapToInt(Rating::score).average().orElse(0);
-        long reviewCount = store.reviews.values().stream()
+        long reviewCount = data.listReviews().stream()
                 .filter(r -> r.productId().equals(product.id())).count();
-        long sold = store.orders.values().stream().filter(o -> o.status() == OrderStatus.PAID)
+        long sold = data.listOrders().stream().filter(o -> o.status() == OrderStatus.PAID)
                 .flatMap(o -> o.lines().stream())
                 .filter(line -> line.productId().equals(product.id()))
                 .mapToLong(OrderLine::quantity).sum();

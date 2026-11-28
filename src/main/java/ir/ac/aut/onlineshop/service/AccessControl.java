@@ -7,18 +7,18 @@ import ir.ac.aut.onlineshop.model.User;
 
 /** Reusable authorization guard; services never trust an arbitrary user ID from CLI. */
 final class AccessControl {
-    private final InMemoryStore store;
+    private final AccessControlData data;
 
-    AccessControl(InMemoryStore store) {
-        this.store = store;
+    AccessControl(AccessControlData data) {
+        this.data = data;
     }
 
     User requireAuthenticated(String sessionToken) {
-        Session session = store.sessions.get(sessionToken);
+        Session session = data.findSession(sessionToken);
         if (session == null || !session.isActive()) {
             throw new DomainException("Login required");
         }
-        User user = store.users.get(session.userId());
+        User user = data.findUser(session.userId());
         if (user == null || !user.isActive()) {
             throw new DomainException("Account is inactive or unavailable");
         }
