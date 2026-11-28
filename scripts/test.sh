@@ -7,5 +7,9 @@ find src/main/java -name '*.java' | sort > target/main-sources.txt
 find src/test/java -name '*.java' | sort > target/test-sources.txt
 javac --release 17 -parameters -encoding UTF-8 -d target/classes @target/main-sources.txt
 javac --release 17 -parameters -encoding UTF-8 -cp target/classes -d target/test-classes @target/test-sources.txt
-java -ea -cp target/classes:target/test-classes ir.ac.aut.onlineshop.AcceptanceTests
-java -ea -cp target/classes:target/test-classes ir.ac.aut.onlineshop.service.DesignContractTests
+case "$(uname -s)" in
+    MINGW*|MSYS*|CYGWIN*) classpath='target/classes;target/test-classes' ;;
+    *) classpath='target/classes:target/test-classes' ;;
+esac
+java -ea -cp "$classpath" ir.ac.aut.onlineshop.AcceptanceTests
+java -ea -cp "$classpath" ir.ac.aut.onlineshop.service.DesignContractTests
