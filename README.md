@@ -4,12 +4,10 @@ A Java 17 console-based, in-memory online store for the Software Design Principl
 
 ## Team
 
-| Member | Student ID | GitHub | Proposed workstream (review before commit) |
+| Member | Student ID | GitHub | Phase 2 contributions |
 |---|---|---|---|
-| Mohammadreza Sheikholeslami | 40213423 | [MohammadrezaSheikholeslami84](https://github.com/MohammadrezaSheikholeslami84) | Recovery and storage contracts; sorting and contract checks |
-| Iliya Asadi | 40213405 | [iliyaasadi](https://github.com/iliyaasadi) | UML, traceability, documentation and integration checks |
-
-The division above is a proposed assignment, not evidence of completed individual work. Both members should review and commit their own changes and review the other member's pull request. The remote repository is not yet created at draft generation time.
+| Mohammadreza Sheikholeslami | 40213423 | [MohammadrezaSheikholeslami84](https://github.com/MohammadrezaSheikholeslami84) | Recovery refactor, storage contracts, sort policies, design tests, Java style, and test tooling. Reviewed the UML and documentation in [PR #10](https://github.com/MohammadrezaSheikholeslami84/AUT-Software-Design-Online-Shop-Phase2/pull/10). |
+| Iliya Asadi | 40213405 | [iliyaasadi](https://github.com/iliyaasadi) | UML and editable diagram sources, design report, requirements traceability, and verification evidence. Reviewed the design and tooling changes in [PR #7](https://github.com/MohammadrezaSheikholeslami84/AUT-Software-Design-Online-Shop-Phase2/pull/7). |
 
 ## Requirements and execution
 
@@ -75,7 +73,7 @@ pom.xml
 
 ## Verification
 
-Executed with OpenJDK 21 using `javac --release 17`, with assertions enabled: 21 acceptance scenarios / 252 assertions and 4 design scenarios / 35 checks passed; main CLI startup/exit also passed. The Maven lifecycle has configured executions for both suites, but Maven itself was not installed in the verification environment. See `docs/evidence/`.
+Verified with OpenJDK 17 and `mvn clean test`: 21 acceptance scenarios / 252 assertions and 4 design scenarios / 35 checks passed. The CLI startup and exit smoke check also passed. See `docs/evidence/` for the original test evidence.
 
 ## Diagrams
 
@@ -89,4 +87,6 @@ The class diagrams have separate association/dependency views and detailed class
 
 ## Git collaboration
 
-Use `main` for the stable submission and `develop` for integration. Each member creates a personal branch from `develop`, and each feature branch starts from that member's personal branch. Feature PRs target the personal branch; personal PRs target `develop` with cross-review. Merge `develop` into `main` only after both contributions and tests are integrated. Retain personal and feature branches for evaluation. Conventional messages follow the course's allowed types and 72-character summary maximum. Repository: https://github.com/MohammadrezaSheikholeslami84/AUT-Software-Design-Online-Shop (private, created; baseline push and team review still pending at verification). No remote commits or reviews are claimed.
+The [previous repository](https://github.com/MohammadrezaSheikholeslami84/AUT-Software-Design-Online-Shop) contains the original Phase 2 work. The new repository imports those reviewed changes with their original attribution. Codex assisted with applying patches, verifying builds, and preparing the new repository and its documentation.
+
+The [root commit](https://github.com/MohammadrezaSheikholeslami84/AUT-Software-Design-Online-Shop-Phase2/commit/13cada65b39b83a9fc346ce2252227ba9d805156) records the Phase 1 project files submitted in Courses. Feature PRs merge into `member-40213423` or `member-40213405`. The two personal branches integrated their reviewed changes into `develop` through [PR #7](https://github.com/MohammadrezaSheikholeslami84/AUT-Software-Design-Online-Shop-Phase2/pull/7) and [PR #10](https://github.com/MohammadrezaSheikholeslami84/AUT-Software-Design-Online-Shop-Phase2/pull/10). The release PR promotes the tested `develop` revision to `main`. The [branch list](https://github.com/MohammadrezaSheikholeslami84/AUT-Software-Design-Online-Shop-Phase2/branches) and [pull request history](https://github.com/MohammadrezaSheikholeslami84/AUT-Software-Design-Online-Shop-Phase2/pulls?q=is%3Apr) show the individual commits, merges, and reviews.
