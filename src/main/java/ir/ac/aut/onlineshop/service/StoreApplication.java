@@ -23,7 +23,8 @@ public final class StoreApplication {
         AccessControl access = new AccessControl(store);
         PasswordHasher hasher = new Pbkdf2PasswordHasher();
         simulator = new SimulatedPaymentGateway();
-        accounts = new AccountService(store, access, hasher);
+        RecoveryService recovery = new RecoveryService(store, access, hasher);
+        accounts = new AccountService(store, access, hasher, recovery);
         // The sandbox administrator is seeded only during initial composition.
         accounts.bootstrapAdministrator("Demo Administrator", "admin@demo.local", "AdminPass123");
         catalog = new CatalogService(store, access);
