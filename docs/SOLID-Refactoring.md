@@ -20,4 +20,4 @@ This is an implementation audit, not a claim that every possible future change i
 
 ## Tests and limits
 
-Both suites were compiled using --release 17 and executed with -ea. 21 original scenarios, 252 assertions, plus 4 design scenarios, 35 checks, succeeded. Existing tests were not edited. Maven was not installed, so its lifecycle itself was not executed. Neither test suite is a formal proof of every future implementation's LSP or of every possible input. The project remains a teaching demonstration; production auth, durable transactions and concurrent requests are out of scope.
+On JDK 17, `mvn clean test` ran both suites and ended with `BUILD SUCCESS`: 21 acceptance scenarios with 252 assertions and 4 design scenarios with 35 checks. The same suites passed through `scripts/test.sh` in Windows Git Bash. The original acceptance tests were unchanged. Neither test suite is a formal proof of every future implementation's LSP or of every possible input. The project remains a teaching demonstration; production auth, durable transactions and concurrent requests are out of scope.
