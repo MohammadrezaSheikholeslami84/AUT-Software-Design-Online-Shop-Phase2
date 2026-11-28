@@ -3,3 +3,10 @@ target/
 *.iml
 *.class
 .DS_Store
+__MACOSX/
+.vscode/
+.env
+.env.*
+!.env.example
+__pycache__/
+*.pyc
