@@ -5,9 +5,9 @@ import ir.ac.aut.onlineshop.model.OrderStatus;
 import ir.ac.aut.onlineshop.model.Rating;
 import ir.ac.aut.onlineshop.model.Review;
 import ir.ac.aut.onlineshop.model.User;
+import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
-import java.time.Clock;
 import java.util.UUID;
 
 /** Only buyers with PAID orders can submit reviews or ratings. */

@@ -7,8 +7,8 @@ import ir.ac.aut.onlineshop.model.Role;
 import ir.ac.aut.onlineshop.model.Session;
 import ir.ac.aut.onlineshop.model.ShoppingCart;
 import ir.ac.aut.onlineshop.model.User;
-import java.util.List;
 import java.time.Clock;
+import java.util.List;
 import java.util.UUID;
 
 /** Registration, session management, profile, address ownership and demo password recovery. */
