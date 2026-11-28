@@ -10,15 +10,19 @@ import ir.ac.aut.onlineshop.model.User;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.time.Clock;
+import java.util.UUID;
 
 /** Inventory audit, administrator updates, and order reservation/release. */
 public final class InventoryService {
-    private final InMemoryStore store;
+    private final InventoryData data;
+    private final Clock clock;
     private final AccessControl access;
     private final CatalogService catalog;
 
-    InventoryService(InMemoryStore store, AccessControl access, CatalogService catalog) {
-        this.store = store;
+    InventoryService(InventoryData data, Clock clock, AccessControl access, CatalogService catalog) {
+        this.data = data;
+        this.clock = clock;
         this.access = access;
         this.catalog = catalog;
     }
@@ -26,7 +30,7 @@ public final class InventoryService {
     public Map<String, Integer> viewInventory(String administratorToken) {
         access.requireAdministrator(administratorToken);
         Map<String, Integer> snapshot = new LinkedHashMap<>();
-        for (Product product : store.products.values()) {
+        for (Product product : data.listProducts()) {
             snapshot.put(product.id(), product.stock());
         }
         return Map.copyOf(snapshot);
@@ -46,7 +50,7 @@ public final class InventoryService {
     public List<InventoryChange> stockHistory(String administratorToken, String productId) {
         access.requireAdministrator(administratorToken);
         catalog.requireProduct(productId);
-        return store.changes.stream()
+        return data.listInventoryChanges().stream()
                 .filter(change -> change.productId().equals(productId)).toList();
     }
 
@@ -93,7 +97,7 @@ public final class InventoryService {
     }
 
     private long reservedQuantity(String productId) {
-        return store.orders.values().stream().filter(Order::isStockReserved)
+        return data.listOrders().stream().filter(Order::isStockReserved)
                 .flatMap(order -> order.lines().stream())
                 .filter(line -> line.productId().equals(productId))
                 .mapToLong(OrderLine::quantity).sum();
@@ -102,7 +106,7 @@ public final class InventoryService {
     private void changeStock(
             Product product, int delta, InventoryChangeReason reason, String actor) {
         product.adjustStock(delta);
-        store.changes.add(new InventoryChange(store.nextId(), product.id(), delta, product.stock(),
-                reason, actor, store.clock.instant()));
+        data.appendInventoryChange(new InventoryChange(UUID.randomUUID().toString(), product.id(), delta, product.stock(),
+                reason, actor, clock.instant()));
     }
 }
