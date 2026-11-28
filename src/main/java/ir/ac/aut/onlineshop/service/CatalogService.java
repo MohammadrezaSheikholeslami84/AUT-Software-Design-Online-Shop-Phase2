@@ -14,8 +14,6 @@ import ir.ac.aut.onlineshop.model.ProductUpdate;
 import ir.ac.aut.onlineshop.model.Rating;
 import ir.ac.aut.onlineshop.model.SortOption;
 import java.time.Instant;
-import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
@@ -28,16 +26,18 @@ public final class CatalogService {
     private final CatalogData data;
     private final Clock clock;
     private final AccessControl access;
+    private final ProductSorter sorter;
 
-    CatalogService(CatalogData data, Clock clock, AccessControl access) {
+    CatalogService(CatalogData data, Clock clock, AccessControl access, ProductSorter sorter) {
         this.data = data;
         this.clock = clock;
         this.access = access;
+        this.sorter = sorter;
     }
 
     public String createCategory(String administratorToken, String name) {
         access.requireAdministrator(administratorToken);
-        if (name != null && data.listCategorys().stream()
+        if (name != null && data.listCategories().stream()
                 .anyMatch(category -> category.name().equalsIgnoreCase(name.trim()))) {
             throw new DomainException("Category name already exists");
         }
@@ -52,7 +52,7 @@ public final class CatalogService {
     }
 
     public List<CategoryView> activeCategories() {
-        return data.listCategorys().stream().filter(Category::isActive)
+        return data.listCategories().stream().filter(Category::isActive)
                 .map(c -> new CategoryView(c.id(), c.name())).toList();
     }
 
@@ -137,18 +137,7 @@ public final class CatalogService {
     }
 
     public List<ProductView> sort(List<ProductView> products, SortOption option) {
-        Objects.requireNonNull(products);
-        Objects.requireNonNull(option);
-        Comparator<ProductView> comparator = switch (option) {
-            case PRICE_ASCENDING -> Comparator.comparing(ProductView::price);
-            case PRICE_DESCENDING -> Comparator.comparing(ProductView::price).reversed();
-            case NEWEST -> Comparator.comparing(ProductView::createdAt).reversed();
-            case MOST_POPULAR -> Comparator.comparingLong(ProductView::unitsSold).reversed();
-            case HIGHEST_RATED -> Comparator.comparingDouble(ProductView::averageRating).reversed();
-        };
-        List<ProductView> sorted = new ArrayList<>(products);
-        sorted.sort(comparator.thenComparing(ProductView::id));
-        return List.copyOf(sorted);
+        return sorter.sort(products, option);
     }
 
     public List<ProductView> allForAdministrator(String administratorToken) {

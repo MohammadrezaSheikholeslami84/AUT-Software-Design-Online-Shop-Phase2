@@ -51,7 +51,7 @@ final class InMemoryStore implements AccessControlData, AccountData, RecoveryDat
     }
 
     @Override
-    public List<Category> listCategorys() {
+    public List<Category> listCategories() {
         return List.copyOf(categories.values());
     }
 

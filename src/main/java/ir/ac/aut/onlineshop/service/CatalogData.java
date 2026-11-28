@@ -14,7 +14,7 @@ import java.util.List;
  */
 interface CatalogData {
     Category findCategory(String key);
-    List<Category> listCategorys();
+    List<Category> listCategories();
     void saveCategory(Category value);
     Product findProduct(String key);
     List<Product> listProducts();
