@@ -9,7 +9,7 @@ CP = Path(sys.argv[1]) if len(sys.argv)>1 else ROOT/'target/classes'
 PACKAGE='ir.ac.aut.onlineshop.'
 classes = sorted('.'.join(f.relative_to(CP).with_suffix('').parts) for f in (CP/'ir/ac/aut/onlineshop').rglob('*.class') if not re.search(r'\$\d|AcceptanceTests|DesignContractTests',f.name))
 if not classes: raise SystemExit('Compile main sources first; pass the class directory.')
-raw=subprocess.check_output(['javap','-p','-classpath',str(CP),*classes],text=True)
+raw=subprocess.check_output(['javap','-p','-classpath',str(CP),*classes],text=True, encoding='utf-8')
 blocks={}
 for b in re.split(r'(?=Compiled from ")',raw):
     lines=b.splitlines()
@@ -50,7 +50,7 @@ BASE='''graph [bgcolor="white", pad="0.18", nodesep="0.37", ranksep="0.52", font
 node [shape=box, style="filled", fillcolor="#f0f5fa", color="#315775", fontname="DejaVu Sans", fontsize=12, margin="0.16,0.1"];
 edge [color="#36536b", fontname="DejaVu Sans", fontsize=10, arrowsize=0.75];\n'''
 def dot(name, body):
-    path=OUT/(name+'.dot'); path.write_text('digraph G {\n'+BASE+body+'\n}\n'); subprocess.run(['dot','-Tsvg',str(path),'-o',str(OUT/(name+'.svg'))],check=True)
+    path=OUT/(name+'.dot'); path.write_text('digraph G {\n'+BASE+body+'\n}\n', encoding='utf-8'); subprocess.run(['dot','-Tsvg',str(path),'-o',str(OUT/(name+'.svg'))],check=True)
 def nodes(names, extra=''):
     return "\n".join('"%s" [label="%s%s" %s];' % (n, "«interface»\\n" if blocks.get(n,(None,))[0]=="interface" else "",n,extra) for n in names)
 # Association diagrams use role labels for references by id (not Java object fields).
@@ -129,7 +129,7 @@ def esc(s):return html.escape(str(s),quote=True)
 def svg_text(x,y,s,fs=13,weight='normal',anchor='start',color='#1c344a',family='DejaVu Sans Mono'):
     return f'<text x="{x}" y="{y}" font-family="{family}" font-size="{fs}" font-weight="{weight}" text-anchor="{anchor}" fill="{color}">{esc(s)}</text>'
 def svg_out(name,content,w=1120,h=700):
-    (OUT/(name+'.svg')).write_text(f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}"><rect width="100%" height="100%" fill="white"/>{content}</svg>')
+    (OUT/(name+'.svg')).write_text(f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}"><rect width="100%" height="100%" fill="white"/>{content}</svg>', encoding='utf-8')
 def boxinfo(name):
     kind,fields,methods=blocks[name]; fs=12.1; width=74
     f=[l for line in fields for l in wrap_line(line,width)] or ['—']; m=[l for line in methods for l in wrap_line(line,width)] or ['—']
@@ -156,7 +156,7 @@ for n in ordered:
         svg_out(f'class-detail-{page:02}', ''.join(parts),h=max(700,maxh+20));page+=1;col=0;y=12;parts=[];maxh=0
     c,h=classbox(n,8+col*558,y,550);parts.append(c);y+=h+12;maxh=max(maxh,y)
 if parts: svg_out(f'class-detail-{page:02}', ''.join(parts),h=max(700,maxh+20))
-(OUT/'class-inventory.txt').write_text('\n'.join(ordered)+'\n')
+(OUT/'class-inventory.txt').write_text('\n'.join(ordered)+'\n', encoding='utf-8')
 # Sequence diagram: one paid checkout scenario across request and verification views.
 # The activity diagrams describe the rejected, retry, pending and idempotent alternatives.
 def sequence(name, participants, messages, notes=(), create=None):
