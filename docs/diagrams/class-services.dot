@@ -1,0 +1,36 @@
+digraph G {
+graph [bgcolor="white", pad="0.18", nodesep="0.37", ranksep="0.52", fontname="DejaVu Sans", fontsize=13];
+node [shape=box, style="filled", fillcolor="#f0f5fa", color="#315775", fontname="DejaVu Sans", fontsize=12, margin="0.16,0.1"];
+edge [color="#36536b", fontname="DejaVu Sans", fontsize=10, arrowsize=0.75];
+rankdir=TB;
+"AccountService" [label="AccountService" ];
+"RecoveryService" [label="RecoveryService" ];
+"AccessControl" [label="AccessControl" ];
+"CatalogService" [label="CatalogService" ];
+"ProductSorter" [label="ProductSorter" ];
+"CartService" [label="CartService" ];
+"OrderService" [label="OrderService" ];
+"InventoryService" [label="InventoryService" ];
+"PaymentService" [label="PaymentService" ];
+"ReviewService" [label="ReviewService" ];
+"StoreApplication" [label="StoreApplication" ];
+"ConsoleApp" [label="ConsoleApp" ];
+"Main" [label="Main" ];
+"ContactDirectory" [label="ContactDirectory" ];
+"PasswordHasher" [label="«interface»\nPasswordHasher" ];
+"Pbkdf2PasswordHasher" [label="Pbkdf2PasswordHasher" ];
+"PaymentGateway" [label="«interface»\nPaymentGateway" ];
+"SimulatedPaymentGateway" [label="SimulatedPaymentGateway" ];
+Main -> StoreApplication [style=dashed,label="creates"]; Main -> ConsoleApp [style=dashed,label="creates"]; ConsoleApp -> StoreApplication [label="app"];
+StoreApplication -> {AccountService CatalogService CartService OrderService InventoryService PaymentService ReviewService SimulatedPaymentGateway} [label="1",fontsize=9];
+AccountService -> RecoveryService [label="recovery"]; AccountService -> AccessControl; RecoveryService -> AccessControl;
+AccountService -> ContactDirectory [style=dashed]; RecoveryService -> ContactDirectory [style=dashed];
+AccountService -> PasswordHasher; RecoveryService -> PasswordHasher;
+Pbkdf2PasswordHasher -> PasswordHasher [style=dashed,arrowhead=empty,label="realizes"];
+CatalogService -> AccessControl; CatalogService -> ProductSorter;
+CartService -> AccessControl; CartService -> CatalogService;
+OrderService -> {AccessControl CartService CatalogService InventoryService}; InventoryService -> {AccessControl CatalogService};
+ReviewService -> {AccessControl CatalogService}; PaymentService -> {OrderService InventoryService PaymentGateway};
+SimulatedPaymentGateway -> PaymentGateway [style=dashed,arrowhead=empty,label="realizes"];
+
+}
