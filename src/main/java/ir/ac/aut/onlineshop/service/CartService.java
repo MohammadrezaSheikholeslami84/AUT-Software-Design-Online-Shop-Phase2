@@ -10,12 +10,12 @@ import java.util.List;
 
 /** Only the authenticated cart owner may issue cart commands. */
 public final class CartService {
-    private final InMemoryStore store;
+    private final CartData data;
     private final AccessControl access;
     private final CatalogService catalog;
 
-    CartService(InMemoryStore store, AccessControl access, CatalogService catalog) {
-        this.store = store;
+    CartService(CartData data, AccessControl access, CatalogService catalog) {
+        this.data = data;
         this.access = access;
         this.catalog = catalog;
     }
@@ -53,7 +53,7 @@ public final class CartService {
 
     ShoppingCart ownCart(String sessionToken) {
         User user = access.requireCustomer(sessionToken);
-        return store.carts.get(user.id());
+        return data.findCart(user.id());
     }
 
     /** Immutable, non-sensitive cart representation; no price may be supplied by CLI. */

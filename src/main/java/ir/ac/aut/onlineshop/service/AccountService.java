@@ -7,24 +7,25 @@ import ir.ac.aut.onlineshop.model.Role;
 import ir.ac.aut.onlineshop.model.Session;
 import ir.ac.aut.onlineshop.model.ShoppingCart;
 import ir.ac.aut.onlineshop.model.User;
-import java.security.SecureRandom;
-import java.time.Duration;
-import java.util.Base64;
+import java.time.Clock;
 import java.util.List;
-import java.util.Locale;
+import java.util.UUID;
 
 /** Registration, session management, profile, address ownership and demo password recovery. */
 public final class AccountService {
-    private static final Duration RECOVERY_VALIDITY = Duration.ofMinutes(15);
-    private final InMemoryStore store;
+    private final AccountData data;
+    private final Clock clock;
     private final AccessControl access;
     private final PasswordHasher hasher;
-    private final SecureRandom recoveryRandom = new SecureRandom();
+    private final RecoveryService recovery;
 
-    AccountService(InMemoryStore store, AccessControl access, PasswordHasher hasher) {
-        this.store = store;
+    AccountService(AccountData data, Clock clock, AccessControl access, PasswordHasher hasher,
+                   RecoveryService recovery) {
+        this.data = data;
+        this.clock = clock;
         this.access = access;
         this.hasher = hasher;
+        this.recovery = recovery;
     }
 
     /** REQUIRES: valid unique email/phone and password. MODIFIES: users, carts. */
@@ -42,9 +43,9 @@ public final class AccountService {
     private String createUser(String name, String email, String phone, String password, Role role) {
         String digest = hasher.hash(password);
         User user = new User(
-                store.nextId(), name, email, phone, digest, role, store.clock.instant());
-        store.users.put(user.id(), user);
-        store.carts.put(user.id(), new ShoppingCart(user.id()));
+                UUID.randomUUID().toString(), name, email, phone, digest, role, clock.instant());
+        data.saveUser(user);
+        data.saveCart(new ShoppingCart(user.id()));
         return user.id();
     }
 
@@ -53,20 +54,20 @@ public final class AccountService {
                 || password == null || password.isBlank()) {
             throw new IllegalArgumentException("Login credentials cannot be empty");
         }
-        User user = store.users.values().stream()
-                .filter(candidate -> matchesContact(candidate, emailOrPhone))
+        User user = data.listUsers().stream()
+                .filter(candidate -> ContactDirectory.matches(candidate, emailOrPhone))
                 .findFirst().orElse(null);
         if (user == null || !user.isActive() || !user.matchesPassword(password, hasher::verify)) {
             throw new DomainException("Invalid login credentials");
         }
-        String token = store.nextId();
-        store.sessions.put(token, new Session(token, user.id(), store.clock.instant()));
+        String token = UUID.randomUUID().toString();
+        data.saveSession(new Session(token, user.id(), clock.instant()));
         return token;
     }
 
     public void logout(String sessionToken) {
         access.requireAuthenticated(sessionToken);
-        store.sessions.get(sessionToken).invalidate();
+        data.findSession(sessionToken).invalidate();
     }
 
     public Profile viewProfile(String sessionToken) {
@@ -82,7 +83,7 @@ public final class AccountService {
 
     public String addAddress(String sessionToken, AddressDetails details, boolean defaultAddress) {
         User user = access.requireCustomer(sessionToken);
-        String id = store.nextId();
+        String id = UUID.randomUUID().toString();
         user.addAddress(id, details, defaultAddress);
         return id;
     }
@@ -103,66 +104,21 @@ public final class AccountService {
         access.requireCustomer(sessionToken).removeAddress(addressId);
     }
 
-    /**
-     * REQUIRES: an authenticated account holder.
-     * MODIFIES: the user's backup-code digest and pending recovery challenges.
-     * EFFECTS: returns a new high-entropy backup code ONCE; only its digest is saved.
-     */
     public String issueRecoveryCode(String sessionToken) {
-        User user = access.requireAuthenticated(sessionToken);
-        byte[] bytes = new byte[32];
-        recoveryRandom.nextBytes(bytes);
-        String code = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
-        user.setRecoveryCodeDigest(hasher.hash(code));
-        store.recoveryChallenges.values().removeIf(challenge ->
-                challenge.userId().equals(user.id()));
-        return code;
+        return recovery.issueRecoveryCode(sessionToken);
     }
 
-    /**
-     * REQUIRES: a registered contact AND its previously issued backup code.
-     * EFFECTS: returns a time-limited authorization only after ownership proof.
-     */
     public String startRecovery(String registeredContact, String recoveryCode) {
-        if (registeredContact == null || registeredContact.isBlank()
-                || recoveryCode == null || recoveryCode.isBlank()) {
-            throw new DomainException("Invalid recovery credentials");
-        }
-        User user = store.users.values().stream()
-                .filter(candidate -> matchesContact(candidate, registeredContact))
-                .findFirst().orElse(null);
-        if (user == null || !user.isActive()
-                || !user.matchesRecoveryCode(recoveryCode, hasher::verify)) {
-            throw new DomainException("Invalid recovery credentials");
-        }
-        String token = store.nextId();
-        store.recoveryChallenges.put(token, new RecoveryChallenge(token, user.id(),
-                store.clock.instant().plus(RECOVERY_VALIDITY)));
-        return token;
+        return recovery.startRecovery(registeredContact, recoveryCode);
     }
 
     public void completeRecovery(String token, String newPassword) {
-        RecoveryChallenge challenge = store.recoveryChallenges.get(token);
-        if (challenge == null || !store.clock.instant().isBefore(challenge.expiresAt())) {
-            throw new DomainException("Recovery authorization is invalid or expired");
-        }
-        String digest = hasher.hash(newPassword);
-        User user = store.users.get(challenge.userId());
-        user.setPasswordDigest(digest);
-        user.clearRecoveryCodeDigest();
-        store.recoveryChallenges.values().removeIf(current ->
-                current.userId().equals(challenge.userId()));
-        // Invalidate all active sessions after a password reset.
-        for (Session session : store.sessions.values()) {
-            if (session.userId().equals(challenge.userId())) {
-                session.invalidate();
-            }
-        }
+        recovery.completeRecovery(token, newPassword);
     }
 
     private void validateContacts(String email, String phone, String ownId) {
         // Domain model validates contact syntax; service enforces global uniqueness.
-        for (User candidate : store.users.values()) {
+        for (User candidate : data.listUsers()) {
             if (candidate.id().equals(ownId)) {
                 continue;
             }
@@ -174,12 +130,6 @@ public final class AccountService {
                 throw new DomainException("Phone is already registered");
             }
         }
-    }
-
-    private boolean matchesContact(User user, String contact) {
-        String candidate = contact.trim().toLowerCase(Locale.ROOT);
-        return (user.email() != null && user.email().toLowerCase(Locale.ROOT).equals(candidate))
-                || (user.phone() != null && user.phone().equals(candidate));
     }
 
     /** Public profile projection deliberately excludes passwords and private addresses. */

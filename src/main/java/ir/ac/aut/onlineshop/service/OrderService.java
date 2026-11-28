@@ -12,24 +12,28 @@ import ir.ac.aut.onlineshop.model.PaymentStatus;
 import ir.ac.aut.onlineshop.model.Product;
 import ir.ac.aut.onlineshop.model.ShoppingCart;
 import ir.ac.aut.onlineshop.model.User;
+import java.time.Clock;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 /**
  * Checkout is three operations: start draft, choose address, confirm and reserve.
  * An unpaid order can be cancelled, which returns its reserved stock.
  */
 public final class OrderService {
-    private final InMemoryStore store;
+    private final OrderData data;
+    private final Clock clock;
     private final AccessControl access;
     private final CartService carts;
     private final InventoryService inventory;
     private final CatalogService catalog;
 
-    OrderService(InMemoryStore store, AccessControl access, CartService carts,
+    OrderService(OrderData data, Clock clock, AccessControl access, CartService carts,
                  InventoryService inventory, CatalogService catalog) {
-        this.store = store;
+        this.data = data;
+        this.clock = clock;
         this.access = access;
         this.carts = carts;
         this.inventory = inventory;
@@ -58,8 +62,8 @@ public final class OrderService {
         // Validate everything first, then refresh, so a failed checkout leaves the cart as-is.
         products.forEach(cart::refreshProduct);
         List<OrderLine> items = cart.lines().stream().map(OrderLine::fromCartLine).toList();
-        Order order = new Order(store.nextId(), cart.ownerId(), items, store.clock.instant());
-        store.orders.put(order.id(), order);
+        Order order = new Order(UUID.randomUUID().toString(), cart.ownerId(), items, clock.instant());
+        data.saveOrder(order);
         return order.id();
     }
 
@@ -118,7 +122,7 @@ public final class OrderService {
                 && order.status() != OrderStatus.PENDING_PAYMENT) {
             throw new DomainException("Only an unpaid, active order can be cancelled");
         }
-        boolean paymentInProgress = store.payments.values().stream()
+        boolean paymentInProgress = data.listPayments().stream()
                 .anyMatch(payment -> payment.orderId().equals(order.id())
                         && payment.status() == PaymentStatus.PENDING);
         if (paymentInProgress) {
@@ -135,13 +139,13 @@ public final class OrderService {
 
     public List<OrderView> myOrders(String sessionToken) {
         String userId = access.requireCustomer(sessionToken).id();
-        return store.orders.values().stream().filter(order -> order.customerId().equals(userId))
+        return data.listOrders().stream().filter(order -> order.customerId().equals(userId))
                 .map(this::project).toList();
     }
 
     public List<OrderView> allOrders(String administratorToken, OrderStatus filter) {
         access.requireAdministrator(administratorToken);
-        return store.orders.values().stream()
+        return data.listOrders().stream()
                 .filter(order -> filter == null || order.status() == filter)
                 .map(this::project).toList();
     }
@@ -158,7 +162,7 @@ public final class OrderService {
     }
 
     Order requireOrder(String orderId) {
-        Order order = store.orders.get(orderId);
+        Order order = data.findOrder(orderId);
         if (order == null) {
             throw new DomainException("Order not found");
         }

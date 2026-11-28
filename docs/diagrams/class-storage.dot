@@ -1,0 +1,36 @@
+digraph G {
+graph [bgcolor="white", pad="0.18", nodesep="0.37", ranksep="0.52", fontname="DejaVu Sans", fontsize=13];
+node [shape=box, style="filled", fillcolor="#f0f5fa", color="#315775", fontname="DejaVu Sans", fontsize=12, margin="0.16,0.1"];
+edge [color="#36536b", fontname="DejaVu Sans", fontsize=10, arrowsize=0.75];
+rankdir=LR; graph [ranksep=0.85,nodesep=0.22];
+"AccessControl" [label="AccessControl" ];
+"AccountService" [label="AccountService" ];
+"RecoveryService" [label="RecoveryService" ];
+"CartService" [label="CartService" ];
+"CatalogService" [label="CatalogService" ];
+"InventoryService" [label="InventoryService" ];
+"OrderService" [label="OrderService" ];
+"PaymentService" [label="PaymentService" ];
+"ReviewService" [label="ReviewService" ];
+"AccessControlData" [label="«interface»\nAccessControlData" ];
+"AccountData" [label="«interface»\nAccountData" ];
+"RecoveryData" [label="«interface»\nRecoveryData" ];
+"CartData" [label="«interface»\nCartData" ];
+"CatalogData" [label="«interface»\nCatalogData" ];
+"InventoryData" [label="«interface»\nInventoryData" ];
+"OrderData" [label="«interface»\nOrderData" ];
+"PaymentData" [label="«interface»\nPaymentData" ];
+"ReviewData" [label="«interface»\nReviewData" ];
+InMemoryStore [label="InMemoryStore\n(private Maps / List)",fillcolor="#e1f0ed"];
+{rank=same;AccessControl;AccountService;RecoveryService;CartService;CatalogService;InventoryService;OrderService;PaymentService;ReviewService;}
+{rank=same;AccessControlData;AccountData;RecoveryData;CartData;CatalogData;InventoryData;OrderData;PaymentData;ReviewData;}
+AccessControl -> AccessControlData [label="data"] ; AccessControlData -> InMemoryStore [style=dashed,dir=back,arrowtail=empty];
+AccountService -> AccountData [label="data"] ; AccountData -> InMemoryStore [style=dashed,dir=back,arrowtail=empty];
+RecoveryService -> RecoveryData [label="data"] ; RecoveryData -> InMemoryStore [style=dashed,dir=back,arrowtail=empty];
+CartService -> CartData [label="data"] ; CartData -> InMemoryStore [style=dashed,dir=back,arrowtail=empty];
+CatalogService -> CatalogData [label="data"] ; CatalogData -> InMemoryStore [style=dashed,dir=back,arrowtail=empty];
+InventoryService -> InventoryData [label="data"] ; InventoryData -> InMemoryStore [style=dashed,dir=back,arrowtail=empty];
+OrderService -> OrderData [label="data"] ; OrderData -> InMemoryStore [style=dashed,dir=back,arrowtail=empty];
+PaymentService -> PaymentData [label="data"] ; PaymentData -> InMemoryStore [style=dashed,dir=back,arrowtail=empty];
+ReviewService -> ReviewData [label="data"] ; ReviewData -> InMemoryStore [style=dashed,dir=back,arrowtail=empty];
+}
