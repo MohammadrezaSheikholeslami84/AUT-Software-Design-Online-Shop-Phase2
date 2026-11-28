@@ -1,0 +1,5 @@
+DEMO ADMIN LOGIN: admin@demo.local / AdminPass123
+Online Store | AUT Software Design | In-memory demonstration
+
+GUEST: 1 Register | 2 Login | 3 Recover password | 4 Products | 5 Search | 6 Filter/sort | 7 Categories | 8 Product details | 9 Category products | 0 Exit
+Choice: 

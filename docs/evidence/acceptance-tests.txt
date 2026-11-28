@@ -1,0 +1,22 @@
+PASS: US01-US07 identity, recovery, addresses
+PASS: US08-US14, US33-US35 product catalog
+PASS: US15-US19 carts and access control
+PASS: US20-US27 payment & order lifecycle
+PASS: US28-US32, US36 inventory & reviews & admin
+PASS: US23-US25 payment mismatch, retries and idempotency
+PASS: Integrity: snapshot, negative input, oversell
+PASS: Domain modeling: entity identity, value equality, model invariants
+PASS: CLI: signed-in category browsing and payment history access
+PASS: Catalog: all sort keys, rating filter, inactive category
+PASS: US24-US25: delayed settlement, authenticated refresh, idempotency
+PASS: US29: reservation capacity, complete failure release, overflow guards
+PASS: US20: multi-product checkout must not partially reserve inventory
+PASS: US04: recovery token expiry, replacement, and one-time authorization
+PASS: CLI: refresh an existing settled payment without a new charge
+PASS: US29: paid orders consume reservations and preserve stock capacity
+PASS: US20-US22: checkout charges the current product price
+PASS: Order cancellation releases reserved stock (customer and administrator)
+PASS: US04: recovery code replacement, isolation and one-time use
+PASS: CLI: registration shows a recovery code that resets the password once
+PASS: CLI: declining checkout cancels the draft and keeps the cart
+PASS: 21 scenarios; 252 assertions

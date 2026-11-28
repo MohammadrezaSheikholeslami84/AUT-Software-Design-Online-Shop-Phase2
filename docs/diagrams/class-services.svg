@@ -1,0 +1,166 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="730" viewBox="0 0 1320 730">
+<defs>
+<marker id="arrow" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L8,4 L0,8 Z" fill="#315775"/></marker>
+<marker id="open" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#315775" stroke-width="1.5"/></marker>
+<marker id="triangle" markerWidth="14" markerHeight="14" refX="13" refY="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L13,7 L1,13 Z" fill="white" stroke="#315775" stroke-width="1.5"/></marker>
+<marker id="diamond" markerWidth="16" markerHeight="12" refX="1" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,6 L8,1 L15,6 L8,11 Z" fill="#315775" stroke="#315775"/></marker>
+</defs><rect width="100%" height="100%" fill="white"/>
+<rect x="5" y="5" width="1310" height="230" rx="8" fill="#f9fbfd" stroke="#d1dce4" stroke-width="1"/>
+<text x="20" y="30" font-family="DejaVu Sans, sans-serif" font-size="17" text-anchor="start" font-weight="bold" fill="#587086">A  ·  Composition and entry point</text>
+<rect x="5" y="245" width="540" height="480" rx="8" fill="#f9fbfd" stroke="#d1dce4" stroke-width="1"/>
+<text x="20" y="270" font-family="DejaVu Sans, sans-serif" font-size="17" text-anchor="start" font-weight="bold" fill="#587086">B  ·  Identity and recovery</text>
+<rect x="555" y="245" width="760" height="480" rx="8" fill="#f9fbfd" stroke="#d1dce4" stroke-width="1"/>
+<text x="570" y="270" font-family="DejaVu Sans, sans-serif" font-size="17" text-anchor="start" font-weight="bold" fill="#587086">C  ·  Commerce services</text>
+<path d="M175,80 L270,80" fill="none" stroke="#315775" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<text x="222" y="68" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="normal" fill="#172e43">creates</text>
+<path d="M105,60 L105,43 L660,43 L660,60" fill="none" stroke="#315775" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<text x="380" y="38" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="normal" fill="#172e43">creates</text>
+<path d="M420,80 L565,80" fill="none" stroke="#315775" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#open)"/>
+<text x="495" y="69" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="normal" fill="#172e43">app</text>
+<path d="M588,101 L588,124 L86,154 L86,174" fill="none" stroke="#315775" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#open)"/>
+<text x="97" y="168" font-family="DejaVu Sans, sans-serif" font-size="13" text-anchor="middle" font-weight="normal" fill="#172e43">1</text>
+<rect x="10.0" y="174.0" width="152" height="42" rx="0" fill="#f0f5fa" stroke="#315775" stroke-width="1.3"/>
+<text x="86" y="200.27" font-family="DejaVu Sans, sans-serif" font-size="15.5" text-anchor="middle" font-weight="normal" fill="#172e43">AccountService</text>
+<path d="M608,101 L608,124 L250,154 L250,174" fill="none" stroke="#315775" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#open)"/>
+<text x="261" y="168" font-family="DejaVu Sans, sans-serif" font-size="13" text-anchor="middle" font-weight="normal" fill="#172e43">1</text>
+<rect x="174.0" y="174.0" width="152" height="42" rx="0" fill="#f0f5fa" stroke="#315775" stroke-width="1.3"/>
+<text x="250" y="200.27" font-family="DejaVu Sans, sans-serif" font-size="15.5" text-anchor="middle" font-weight="normal" fill="#172e43">CatalogService</text>
+<path d="M628,101 L628,124 L414,154 L414,174" fill="none" stroke="#315775" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#open)"/>
+<text x="425" y="168" font-family="DejaVu Sans, sans-serif" font-size="13" text-anchor="middle" font-weight="normal" fill="#172e43">1</text>
+<rect x="338.0" y="174.0" width="152" height="42" rx="0" fill="#f0f5fa" stroke="#315775" stroke-width="1.3"/>
+<text x="414" y="200.27" font-family="DejaVu Sans, sans-serif" font-size="15.5" text-anchor="middle" font-weight="normal" fill="#172e43">CartService</text>
+<path d="M648,101 L648,124 L578,154 L578,174" fill="none" stroke="#315775" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#open)"/>
+<text x="589" y="168" font-family="DejaVu Sans, sans-serif" font-size="13" text-anchor="middle" font-weight="normal" fill="#172e43">1</text>
+<rect x="502.0" y="174.0" width="152" height="42" rx="0" fill="#f0f5fa" stroke="#315775" stroke-width="1.3"/>
+<text x="578" y="200.27" font-family="DejaVu Sans, sans-serif" font-size="15.5" text-anchor="middle" font-weight="normal" fill="#172e43">OrderService</text>
+<path d="M668,101 L668,124 L742,154 L742,174" fill="none" stroke="#315775" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#open)"/>
+<text x="753" y="168" font-family="DejaVu Sans, sans-serif" font-size="13" text-anchor="middle" font-weight="normal" fill="#172e43">1</text>
+<rect x="666.0" y="174.0" width="152" height="42" rx="0" fill="#f0f5fa" stroke="#315775" stroke-width="1.3"/>
+<text x="742" y="200.27" font-family="DejaVu Sans, sans-serif" font-size="15.5" text-anchor="middle" font-weight="normal" fill="#172e43">InventoryService</text>
+<path d="M688,101 L688,124 L906,154 L906,174" fill="none" stroke="#315775" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#open)"/>
+<text x="917" y="168" font-family="DejaVu Sans, sans-serif" font-size="13" text-anchor="middle" font-weight="normal" fill="#172e43">1</text>
+<rect x="830.0" y="174.0" width="152" height="42" rx="0" fill="#f0f5fa" stroke="#315775" stroke-width="1.3"/>
+<text x="906" y="200.27" font-family="DejaVu Sans, sans-serif" font-size="15.5" text-anchor="middle" font-weight="normal" fill="#172e43">PaymentService</text>
+<path d="M708,101 L708,124 L1070,154 L1070,174" fill="none" stroke="#315775" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#open)"/>
+<text x="1081" y="168" font-family="DejaVu Sans, sans-serif" font-size="13" text-anchor="middle" font-weight="normal" fill="#172e43">1</text>
+<rect x="994.0" y="174.0" width="152" height="42" rx="0" fill="#f0f5fa" stroke="#315775" stroke-width="1.3"/>
+<text x="1070" y="200.27" font-family="DejaVu Sans, sans-serif" font-size="15.5" text-anchor="middle" font-weight="normal" fill="#172e43">ReviewService</text>
+<path d="M728,101 L728,124 L1234,154 L1234,174" fill="none" stroke="#315775" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#open)"/>
+<text x="1245" y="168" font-family="DejaVu Sans, sans-serif" font-size="13" text-anchor="middle" font-weight="normal" fill="#172e43">1</text>
+<rect x="1158.0" y="174.0" width="152" height="42" rx="0" fill="#f0f5fa" stroke="#315775" stroke-width="1.3"/>
+<text x="1234" y="191.59" font-family="DejaVu Sans, sans-serif" font-size="15.5" text-anchor="middle" font-weight="normal" fill="#172e43">Simulated</text>
+<text x="1234" y="208.95000000000002" font-family="DejaVu Sans, sans-serif" font-size="15.5" text-anchor="middle" font-weight="normal" fill="#172e43">PaymentGateway</text>
+<rect x="35.0" y="59.0" width="140" height="42" rx="0" fill="#f0f5fa" stroke="#315775" stroke-width="1.3"/>
+<text x="105" y="85.78" font-family="DejaVu Sans, sans-serif" font-size="17" text-anchor="middle" font-weight="normal" fill="#172e43">Main</text>
+<rect x="270.0" y="59.0" width="150" height="42" rx="0" fill="#f0f5fa" stroke="#315775" stroke-width="1.3"/>
+<text x="345" y="85.78" font-family="DejaVu Sans, sans-serif" font-size="17" text-anchor="middle" font-weight="normal" fill="#172e43">ConsoleApp</text>
+<rect x="565.0" y="59.0" width="190" height="42" rx="0" fill="#f0f5fa" stroke="#315775" stroke-width="1.3"/>
+<text x="660" y="85.78" font-family="DejaVu Sans, sans-serif" font-size="17" text-anchor="middle" font-weight="normal" fill="#172e43">StoreApplication</text>
+<path d="M152.0,310 L198.0,310" fill="none" stroke="#315775" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#open)"/>
+<rect x="198.0" y="292.0" width="150" height="36" rx="0" fill="#f0f5fa" stroke="#315775" stroke-width="1.3"/>
+<text x="273" y="315.1" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="normal" fill="#172e43">RecoveryService</text>
+<path d="M138.0,290 L138.0,283 L435,283 L435,292" fill="none" stroke="#315775" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#open)"/>
+<rect x="360.0" y="292.0" width="150" height="36" rx="0" fill="#f0f5fa" stroke="#315775" stroke-width="1.3"/>
+<text x="435" y="315.1" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="normal" fill="#172e43">AccessControl</text>
+<rect x="12.0" y="290.0" width="140" height="40" rx="0" fill="#f0f5fa" stroke="#315775" stroke-width="1.3"/>
+<text x="82" y="315.1" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="normal" fill="#172e43">AccountService</text>
+<path d="M152.0,380 L198.0,380" fill="none" stroke="#315775" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<rect x="198.0" y="362.0" width="150" height="36" rx="0" fill="#f0f5fa" stroke="#315775" stroke-width="1.3"/>
+<text x="273" y="385.1" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="normal" fill="#172e43">ContactDirectory</text>
+<path d="M138.0,360 L138.0,353 L435,353 L435,362" fill="none" stroke="#315775" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#open)"/>
+<rect x="360.0" y="362.0" width="150" height="36" rx="0" fill="#f0f5fa" stroke="#315775" stroke-width="1.3"/>
+<text x="435" y="376.70000000000005" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="normal" fill="#172e43">«interface»</text>
+<text x="435" y="393.5" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="normal" fill="#172e43">PasswordHasher</text>
+<rect x="12.0" y="360.0" width="140" height="40" rx="0" fill="#f0f5fa" stroke="#315775" stroke-width="1.3"/>
+<text x="82" y="385.1" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="normal" fill="#172e43">AccountService</text>
+<path d="M152.0,450 L198.0,450" fill="none" stroke="#315775" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#open)"/>
+<rect x="198.0" y="432.0" width="150" height="36" rx="0" fill="#f0f5fa" stroke="#315775" stroke-width="1.3"/>
+<text x="273" y="455.1" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="normal" fill="#172e43">AccessControl</text>
+<path d="M138.0,430 L138.0,423 L435,423 L435,432" fill="none" stroke="#315775" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<rect x="360.0" y="432.0" width="150" height="36" rx="0" fill="#f0f5fa" stroke="#315775" stroke-width="1.3"/>
+<text x="435" y="455.1" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="normal" fill="#172e43">ContactDirectory</text>
+<rect x="12.0" y="430.0" width="140" height="40" rx="0" fill="#f0f5fa" stroke="#315775" stroke-width="1.3"/>
+<text x="82" y="455.1" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="normal" fill="#172e43">RecoveryService</text>
+<path d="M152.0,520 L254.5,520" fill="none" stroke="#315775" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#open)"/>
+<rect x="254.5" y="502.0" width="175" height="36" rx="0" fill="#f0f5fa" stroke="#315775" stroke-width="1.3"/>
+<text x="342" y="516.7" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="normal" fill="#172e43">«interface»</text>
+<text x="342" y="533.5" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="normal" fill="#172e43">PasswordHasher</text>
+<rect x="12.0" y="500.0" width="140" height="40" rx="0" fill="#f0f5fa" stroke="#315775" stroke-width="1.3"/>
+<text x="82" y="525.1" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="normal" fill="#172e43">RecoveryService</text>
+<path d="M152.0,590 L254.5,590" fill="none" stroke="#315775" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#triangle)"/>
+<rect x="254.5" y="572.0" width="175" height="36" rx="0" fill="#f0f5fa" stroke="#315775" stroke-width="1.3"/>
+<text x="342" y="586.7" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="normal" fill="#172e43">«interface»</text>
+<text x="342" y="603.5" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="normal" fill="#172e43">PasswordHasher</text>
+<rect x="12.0" y="570.0" width="140" height="40" rx="0" fill="#f0f5fa" stroke="#315775" stroke-width="1.3"/>
+<text x="82" y="586.7" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="normal" fill="#172e43">Pbkdf2Password</text>
+<text x="82" y="603.5" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="normal" fill="#172e43">Hasher</text>
+<text x="20" y="645" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="start" font-weight="normal" fill="#587086">Repeated boxes refer to the same classifier.</text>
+<text x="20" y="667" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="start" font-weight="normal" fill="#587086">Dashed open arrow: dependency.</text>
+<text x="20" y="689" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="start" font-weight="normal" fill="#587086">Dashed hollow triangle: realization.</text>
+<text x="20" y="711" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="start" font-weight="normal" fill="#587086">Solid open arrow: navigable association.</text>
+<path d="M708.5,302 L750.5,302" fill="none" stroke="#315775" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#open)"/>
+<rect x="750.5" y="284.0" width="175" height="36" rx="0" fill="#f0f5fa" stroke="#315775" stroke-width="1.3"/>
+<text x="838" y="307.1" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="normal" fill="#172e43">AccessControl</text>
+<path d="M694.5,282 L694.5,275 L1115,275 L1115,284" fill="none" stroke="#315775" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#open)"/>
+<rect x="1027.5" y="284.0" width="175" height="36" rx="0" fill="#f0f5fa" stroke="#315775" stroke-width="1.3"/>
+<text x="1115" y="307.1" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="normal" fill="#172e43">ProductSorter</text>
+<rect x="563.5" y="282.0" width="145" height="40" rx="0" fill="#f0f5fa" stroke="#315775" stroke-width="1.3"/>
+<text x="636" y="307.1" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="normal" fill="#172e43">CatalogService</text>
+<path d="M708.5,366 L750.5,366" fill="none" stroke="#315775" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#open)"/>
+<rect x="750.5" y="348.0" width="175" height="36" rx="0" fill="#f0f5fa" stroke="#315775" stroke-width="1.3"/>
+<text x="838" y="371.1" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="normal" fill="#172e43">AccessControl</text>
+<path d="M694.5,346 L694.5,339 L1115,339 L1115,348" fill="none" stroke="#315775" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#open)"/>
+<rect x="1027.5" y="348.0" width="175" height="36" rx="0" fill="#f0f5fa" stroke="#315775" stroke-width="1.3"/>
+<text x="1115" y="371.1" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="normal" fill="#172e43">CatalogService</text>
+<rect x="563.5" y="346.0" width="145" height="40" rx="0" fill="#f0f5fa" stroke="#315775" stroke-width="1.3"/>
+<text x="636" y="371.1" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="normal" fill="#172e43">CartService</text>
+<path d="M708.5,430 L718.5,430 L718.5,405 L796,405 L796,412" fill="none" stroke="#315775" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#open)"/>
+<rect x="728.5" y="412.0" width="135" height="36" rx="0" fill="#f0f5fa" stroke="#315775" stroke-width="1.3"/>
+<text x="796" y="435.1" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="normal" fill="#172e43">AccessControl</text>
+<path d="M708.5,430 L718.5,430 L718.5,405 L942,405 L942,412" fill="none" stroke="#315775" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#open)"/>
+<rect x="874.5" y="412.0" width="135" height="36" rx="0" fill="#f0f5fa" stroke="#315775" stroke-width="1.3"/>
+<text x="942" y="435.1" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="normal" fill="#172e43">CartService</text>
+<path d="M708.5,430 L718.5,430 L718.5,405 L1088,405 L1088,412" fill="none" stroke="#315775" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#open)"/>
+<rect x="1020.5" y="412.0" width="135" height="36" rx="0" fill="#f0f5fa" stroke="#315775" stroke-width="1.3"/>
+<text x="1088" y="435.1" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="normal" fill="#172e43">CatalogService</text>
+<path d="M708.5,430 L718.5,430 L718.5,405 L1234,405 L1234,412" fill="none" stroke="#315775" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#open)"/>
+<rect x="1166.5" y="412.0" width="135" height="36" rx="0" fill="#f0f5fa" stroke="#315775" stroke-width="1.3"/>
+<text x="1234" y="435.1" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="normal" fill="#172e43">InventoryService</text>
+<rect x="563.5" y="410.0" width="145" height="40" rx="0" fill="#f0f5fa" stroke="#315775" stroke-width="1.3"/>
+<text x="636" y="435.1" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="normal" fill="#172e43">OrderService</text>
+<path d="M708.5,494 L750.5,494" fill="none" stroke="#315775" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#open)"/>
+<rect x="750.5" y="476.0" width="175" height="36" rx="0" fill="#f0f5fa" stroke="#315775" stroke-width="1.3"/>
+<text x="838" y="499.1" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="normal" fill="#172e43">AccessControl</text>
+<path d="M694.5,474 L694.5,467 L1115,467 L1115,476" fill="none" stroke="#315775" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#open)"/>
+<rect x="1027.5" y="476.0" width="175" height="36" rx="0" fill="#f0f5fa" stroke="#315775" stroke-width="1.3"/>
+<text x="1115" y="499.1" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="normal" fill="#172e43">CatalogService</text>
+<rect x="563.5" y="474.0" width="145" height="40" rx="0" fill="#f0f5fa" stroke="#315775" stroke-width="1.3"/>
+<text x="636" y="499.1" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="normal" fill="#172e43">InventoryService</text>
+<path d="M708.5,558 L750.5,558" fill="none" stroke="#315775" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#open)"/>
+<rect x="750.5" y="540.0" width="175" height="36" rx="0" fill="#f0f5fa" stroke="#315775" stroke-width="1.3"/>
+<text x="838" y="563.1" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="normal" fill="#172e43">AccessControl</text>
+<path d="M694.5,538 L694.5,531 L1115,531 L1115,540" fill="none" stroke="#315775" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#open)"/>
+<rect x="1027.5" y="540.0" width="175" height="36" rx="0" fill="#f0f5fa" stroke="#315775" stroke-width="1.3"/>
+<text x="1115" y="563.1" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="normal" fill="#172e43">CatalogService</text>
+<rect x="563.5" y="538.0" width="145" height="40" rx="0" fill="#f0f5fa" stroke="#315775" stroke-width="1.3"/>
+<text x="636" y="563.1" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="normal" fill="#172e43">ReviewService</text>
+<path d="M708.5,622 L718.5,622 L718.5,597 L793,597 L793,604" fill="none" stroke="#315775" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#open)"/>
+<rect x="708.0" y="604.0" width="170" height="36" rx="0" fill="#f0f5fa" stroke="#315775" stroke-width="1.3"/>
+<text x="793" y="627.1" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="normal" fill="#172e43">OrderService</text>
+<path d="M708.5,622 L718.5,622 L718.5,597 L1002,597 L1002,604" fill="none" stroke="#315775" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#open)"/>
+<rect x="917.0" y="604.0" width="170" height="36" rx="0" fill="#f0f5fa" stroke="#315775" stroke-width="1.3"/>
+<text x="1002" y="627.1" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="normal" fill="#172e43">InventoryService</text>
+<path d="M708.5,622 L718.5,622 L718.5,597 L1210,597 L1210,604" fill="none" stroke="#315775" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#open)"/>
+<rect x="1125.0" y="604.0" width="170" height="36" rx="0" fill="#f0f5fa" stroke="#315775" stroke-width="1.3"/>
+<text x="1210" y="618.7" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="normal" fill="#172e43">«interface»</text>
+<text x="1210" y="635.5" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="normal" fill="#172e43">PaymentGateway</text>
+<rect x="563.5" y="602.0" width="145" height="40" rx="0" fill="#f0f5fa" stroke="#315775" stroke-width="1.3"/>
+<text x="636" y="627.1" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="normal" fill="#172e43">PaymentService</text>
+<path d="M708.5,686 L825.5,686" fill="none" stroke="#315775" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#triangle)"/>
+<rect x="825.5" y="668.0" width="175" height="36" rx="0" fill="#f0f5fa" stroke="#315775" stroke-width="1.3"/>
+<text x="913" y="682.7" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="normal" fill="#172e43">«interface»</text>
+<text x="913" y="699.5" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="normal" fill="#172e43">PaymentGateway</text>
+<rect x="563.5" y="666.0" width="145" height="40" rx="0" fill="#f0f5fa" stroke="#315775" stroke-width="1.3"/>
+<text x="636" y="682.7" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="normal" fill="#172e43">Simulated</text>
+<text x="636" y="699.5" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="normal" fill="#172e43">PaymentGateway</text>
+</svg>

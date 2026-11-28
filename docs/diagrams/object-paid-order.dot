@@ -1,0 +1,18 @@
+digraph G {
+graph [bgcolor="white", pad="0.18", nodesep="0.37", ranksep="0.52", fontname="DejaVu Sans", fontsize=13];
+node [shape=box, style="filled", fillcolor="#f0f5fa", color="#315775", fontname="DejaVu Sans", fontsize=12, margin="0.16,0.1"];
+edge [color="#36536b", fontname="DejaVu Sans", fontsize=10, arrowsize=0.75];
+rankdir=LR; node [shape=plain];
+u [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#315775"><TR><TD BGCOLOR="#deebf6"><U>alice : User</U></TD></TR><HR/><TR><TD ALIGN="LEFT">id = U1<BR ALIGN="LEFT"/>fullName = Alice<BR ALIGN="LEFT"/>role = CUSTOMER<BR ALIGN="LEFT"/>active = true</TD></TR></TABLE>>];
+s [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#315775"><TR><TD BGCOLOR="#deebf6"><U>login : Session</U></TD></TR><HR/><TR><TD ALIGN="LEFT">token = S1<BR ALIGN="LEFT"/>userId = U1<BR ALIGN="LEFT"/>active = true</TD></TR></TABLE>>];
+a [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#315775"><TR><TD BGCOLOR="#deebf6"><U>home : Address</U></TD></TR><HR/><TR><TD ALIGN="LEFT">id = A1<BR ALIGN="LEFT"/>defaultAddress = true</TD></TR></TABLE>>];
+d [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#315775"><TR><TD BGCOLOR="#deebf6"><U>homeDetails : AddressDetails</U></TD></TR><HR/><TR><TD ALIGN="LEFT">city = Tehran<BR ALIGN="LEFT"/>label = Home</TD></TR></TABLE>>];
+c [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#315775"><TR><TD BGCOLOR="#deebf6"><U>cart : ShoppingCart</U></TD></TR><HR/><TR><TD ALIGN="LEFT">ownerId = U1<BR ALIGN="LEFT"/>lines = {}</TD></TR></TABLE>>];
+p [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#315775"><TR><TD BGCOLOR="#deebf6"><U>book : Product</U></TD></TR><HR/><TR><TD ALIGN="LEFT">id = P1<BR ALIGN="LEFT"/>price = 20.50<BR ALIGN="LEFT"/>categoryId = C1<BR ALIGN="LEFT"/>stock = 3<BR ALIGN="LEFT"/>active = true</TD></TR></TABLE>>];
+cat [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#315775"><TR><TD BGCOLOR="#deebf6"><U>books : Category</U></TD></TR><HR/><TR><TD ALIGN="LEFT">id = C1<BR ALIGN="LEFT"/>name = Books<BR ALIGN="LEFT"/>active = true</TD></TR></TABLE>>];
+o [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#315775"><TR><TD BGCOLOR="#deebf6"><U>order : Order</U></TD></TR><HR/><TR><TD ALIGN="LEFT">id = O1<BR ALIGN="LEFT"/>customerId = U1<BR ALIGN="LEFT"/>amount = 41.00<BR ALIGN="LEFT"/>status = PAID<BR ALIGN="LEFT"/>stockReserved = false</TD></TR></TABLE>>];
+l [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#315775"><TR><TD BGCOLOR="#deebf6"><U>item : OrderLine</U></TD></TR><HR/><TR><TD ALIGN="LEFT">productId = P1<BR ALIGN="LEFT"/>quantity = 2<BR ALIGN="LEFT"/>unitPrice = 20.50</TD></TR></TABLE>>];
+pay [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#315775"><TR><TD BGCOLOR="#deebf6"><U>payment : PaymentAttempt</U></TD></TR><HR/><TR><TD ALIGN="LEFT">orderId = O1<BR ALIGN="LEFT"/>gatewayReference = G1<BR ALIGN="LEFT"/>requestedAmount = 41.00<BR ALIGN="LEFT"/>status = SUCCEEDED</TD></TR></TABLE>>];
+u -> s [arrowhead=none,label="userId"]; u -> a [arrowhead=none,label="addresses"]; a -> d [arrowhead=none,label="details"]; u -> c [arrowhead=none,label="ownerId"]; u -> o [arrowhead=none,label="customerId"]; o -> d [arrowhead=none,label="shippingAddress"]; o -> l [arrowhead=none,label="lines"]; l -> p [arrowhead=none,label="productId"]; p -> cat [arrowhead=none,label="categoryId"]; o -> pay [arrowhead=none,label="orderId"];
+
+}
