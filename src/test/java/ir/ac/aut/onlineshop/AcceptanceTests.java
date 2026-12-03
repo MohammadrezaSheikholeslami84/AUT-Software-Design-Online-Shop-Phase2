@@ -19,6 +19,7 @@ import ir.ac.aut.onlineshop.model.Review;
 import ir.ac.aut.onlineshop.model.Role;
 import ir.ac.aut.onlineshop.model.SortOption;
 import ir.ac.aut.onlineshop.model.User;
+import ir.ac.aut.onlineshop.service.SimulatedPaymentGateway;
 import ir.ac.aut.onlineshop.service.StoreApplication;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -91,9 +92,9 @@ public final class AcceptanceTests {
     }
 
     private static Fixture fixture() {
-        StoreApplication app = new
-                StoreApplication(Clock.fixed(Instant.parse("2026-10-24T12:00:00Z"),
-                ZoneOffset.UTC));
+        SimulatedPaymentGateway gateway = new SimulatedPaymentGateway();
+        StoreApplication app = new StoreApplication(
+                Clock.fixed(Instant.parse("2026-10-24T12:00:00Z"), ZoneOffset.UTC), gateway);
         String admin = app.accounts().login("admin@demo.local", "AdminPass123");
         String category = app.catalog().createCategory(admin, "Books");
         String product = app.catalog().createProduct(admin,
@@ -107,7 +108,7 @@ public final class AcceptanceTests {
                 address("Alice", "Home"), true);
         String bobAddress = app.accounts().addAddress(bobSession,
                 address("Bob", "Office"), true);
-        return new Fixture(app, admin, category, product, alice, bob,
+        return new Fixture(app, gateway, admin, category, product, alice, bob,
                 aliceSession, bobSession, aliceAddress, bobAddress);
     }
 
@@ -256,7 +257,7 @@ public final class AcceptanceTests {
         equal(attempt.id(), f.app.payments().requestPayment(f.aliceSession, draft).id());
         equal(PaymentStatus.PENDING,
                 f.app.payments().verifyGatewayResult(attempt.gatewayReference()).status());
-        f.app.simulatedGateway().simulateSettlement(attempt.gatewayReference(), true);
+        f.gateway.simulateSettlement(attempt.gatewayReference(), true);
         equal(PaymentStatus.SUCCEEDED,
                 f.app.payments().verifyGatewayResult(attempt.gatewayReference()).status());
         equal(PaymentStatus.SUCCEEDED,
@@ -289,7 +290,7 @@ public final class AcceptanceTests {
         f.app.orders().selectShippingAddress(f.aliceSession, order, f.aliceAddress);
         f.app.orders().confirmCheckout(f.aliceSession, order);
         var attempt = f.app.payments().requestPayment(f.aliceSession, order);
-        f.app.simulatedGateway().simulateSettlement(attempt.gatewayReference(), true);
+        f.gateway.simulateSettlement(attempt.gatewayReference(), true);
         f.app.payments().verifyGatewayResult(attempt.gatewayReference());
         expect(IllegalArgumentException.class, () ->
                 f.app.reviews().submitReview(f.aliceSession, f.product, " "));
@@ -321,7 +322,7 @@ public final class AcceptanceTests {
         f.app.orders().selectShippingAddress(f.aliceSession, order, f.aliceAddress);
         f.app.orders().confirmCheckout(f.aliceSession, order);
         var attempt = f.app.payments().requestPayment(f.aliceSession, order);
-        f.app.simulatedGateway().simulateSettlementWithAmount(attempt.gatewayReference(),
+        f.gateway.simulateSettlementWithAmount(attempt.gatewayReference(),
                 true, Money.of("1.00"));
         equal(PaymentStatus.FAILED,
                 f.app.payments().verifyGatewayResult(attempt.gatewayReference()).status());
@@ -329,18 +330,18 @@ public final class AcceptanceTests {
         equal(5, f.app.inventory().viewInventory(f.admin).get(f.product));
         var second = f.app.payments().requestPayment(f.aliceSession, order);
         equal(3, f.app.inventory().viewInventory(f.admin).get(f.product));
-        f.app.simulatedGateway().simulateSettlement(second.gatewayReference(), false);
+        f.gateway.simulateSettlement(second.gatewayReference(), false);
         equal(PaymentStatus.FAILED,
                 f.app.payments().verifyGatewayResult(second.gatewayReference()).status());
         equal(5, f.app.inventory().viewInventory(f.admin).get(f.product));
         var third = f.app.payments().requestPayment(f.aliceSession, order);
-        f.app.simulatedGateway().simulateSettlement(third.gatewayReference(), true);
+        f.gateway.simulateSettlement(third.gatewayReference(), true);
         equal(PaymentStatus.SUCCEEDED,
                 f.app.payments().verifyGatewayResult(third.gatewayReference()).status());
         equal(3, f.app.inventory().viewInventory(f.admin).get(f.product));
         equal(3, f.app.payments().paymentHistory(f.aliceSession, order).size());
         expect(DomainException.class, () ->
-                f.app.simulatedGateway().simulateSettlement(third.gatewayReference(), true));
+                f.gateway.simulateSettlement(third.gatewayReference(), true));
     }
 
     private static void integrityAndIsolation() {
@@ -444,7 +445,8 @@ public final class AcceptanceTests {
                 return result;
             }
         };
-        StoreApplication app = new StoreApplication(tickingClock);
+        SimulatedPaymentGateway gateway = new SimulatedPaymentGateway();
+        StoreApplication app = new StoreApplication(tickingClock, gateway);
         String admin = app.accounts().login("admin@demo.local", "AdminPass123");
         String cat = app.catalog().createCategory(admin, "Books");
         String first = app.catalog().createProduct(admin,
@@ -469,7 +471,7 @@ public final class AcceptanceTests {
         app.orders().selectShippingAddress(customer, orderId, addressId);
         app.orders().confirmCheckout(customer, orderId);
         var payment = app.payments().requestPayment(customer, orderId);
-        app.simulatedGateway().simulateSettlement(payment.gatewayReference(), true);
+        gateway.simulateSettlement(payment.gatewayReference(), true);
         app.payments().verifyGatewayResult(payment.gatewayReference());
         app.reviews().rateProduct(customer, first, 5);
         equal(first, app.catalog().sort(app.catalog().browse(), SortOption.MOST_POPULAR)
@@ -523,7 +525,7 @@ public final class AcceptanceTests {
                 f.bobSession, orderId, pending.gatewayReference()));
         expect(DomainException.class, () -> f.app.payments().refreshMyPayment(
                 f.aliceSession, orderId, "not-a-gateway-reference"));
-        f.app.simulatedGateway().simulateSettlement(pending.gatewayReference(), true);
+        f.gateway.simulateSettlement(pending.gatewayReference(), true);
         equal(PaymentStatus.SUCCEEDED,
                 f.app.payments().refreshMyPayment(
                         f.aliceSession, orderId, pending.gatewayReference()).status());
@@ -535,7 +537,7 @@ public final class AcceptanceTests {
         equal(3, f.app.inventory().viewInventory(f.admin).get(f.product));
         expect(DomainException.class, () -> f.app.payments().requestPayment(
                 f.aliceSession, orderId));
-        expect(DomainException.class, () -> f.app.simulatedGateway()
+        expect(DomainException.class, () -> f.gateway
                 .simulateSettlement(pending.gatewayReference(), true));
     }
 
@@ -556,7 +558,7 @@ public final class AcceptanceTests {
                 f.admin, f.product, 1));
         equal(auditBefore, f.app.inventory().stockHistory(f.admin, f.product).size());
         var pending = f.app.payments().requestPayment(f.aliceSession, orderId);
-        f.app.simulatedGateway().simulateSettlement(pending.gatewayReference(), false);
+        f.gateway.simulateSettlement(pending.gatewayReference(), false);
         equal(PaymentStatus.FAILED,
                 f.app.payments().verifyGatewayResult(pending.gatewayReference()).status());
         equal(Integer.MAX_VALUE, f.app.inventory().viewInventory(f.admin).get(f.product));
@@ -643,7 +645,7 @@ public final class AcceptanceTests {
         f.app.orders().selectShippingAddress(f.aliceSession, orderId, f.aliceAddress);
         f.app.orders().confirmCheckout(f.aliceSession, orderId);
         var pending = f.app.payments().requestPayment(f.aliceSession, orderId);
-        f.app.simulatedGateway().simulateSettlement(pending.gatewayReference(), true);
+        f.gateway.simulateSettlement(pending.gatewayReference(), true);
         InputStream oldInput = System.in;
         PrintStream oldOutput = System.out;
         ByteArrayOutputStream captured = new ByteArrayOutputStream();
@@ -672,7 +674,7 @@ public final class AcceptanceTests {
         f.app.orders().selectShippingAddress(f.aliceSession, orderId, f.aliceAddress);
         f.app.orders().confirmCheckout(f.aliceSession, orderId);
         var attempt = f.app.payments().requestPayment(f.aliceSession, orderId);
-        f.app.simulatedGateway().simulateSettlement(attempt.gatewayReference(), true);
+        f.gateway.simulateSettlement(attempt.gatewayReference(), true);
         equal(PaymentStatus.SUCCEEDED,
                 f.app.payments().verifyGatewayResult(attempt.gatewayReference()).status());
         equal(OrderStatus.PAID, f.app.orders().myOrder(f.aliceSession, orderId).status());
@@ -752,7 +754,7 @@ public final class AcceptanceTests {
         var attempt = f.app.payments().requestPayment(f.bobSession, bobOrder);
         expect(DomainException.class, () ->
                 f.app.orders().cancelOrderAsAdministrator(f.admin, bobOrder));
-        f.app.simulatedGateway().simulateSettlement(attempt.gatewayReference(), false);
+        f.gateway.simulateSettlement(attempt.gatewayReference(), false);
         equal(PaymentStatus.FAILED,
                 f.app.payments().verifyGatewayResult(attempt.gatewayReference()).status());
         equal(5, f.app.inventory().viewInventory(f.admin).get(f.product));
@@ -766,7 +768,7 @@ public final class AcceptanceTests {
         f.app.orders().selectShippingAddress(f.aliceSession, paid, f.aliceAddress);
         f.app.orders().confirmCheckout(f.aliceSession, paid);
         var payment = f.app.payments().requestPayment(f.aliceSession, paid);
-        f.app.simulatedGateway().simulateSettlement(payment.gatewayReference(), true);
+        f.gateway.simulateSettlement(payment.gatewayReference(), true);
         f.app.payments().verifyGatewayResult(payment.gatewayReference());
         expect(DomainException.class, () -> f.app.orders().cancelMyOrder(f.aliceSession, paid));
         equal(4, f.app.inventory().viewInventory(f.admin).get(f.product));
@@ -889,7 +891,8 @@ public final class AcceptanceTests {
         throw new AssertionError("Expected exception " + type.getName());
     }
 
-    private record Fixture(StoreApplication app, String admin, String category,
+    private record Fixture(StoreApplication app, SimulatedPaymentGateway gateway,
+                           String admin, String category,
                            String product, String aliceId, String bobId, String aliceSession,
                            String bobSession, String aliceAddress, String bobAddress) {
     }

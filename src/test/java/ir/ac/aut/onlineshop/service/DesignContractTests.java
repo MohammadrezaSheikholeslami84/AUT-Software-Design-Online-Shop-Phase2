@@ -71,20 +71,14 @@ public final class DesignContractTests {
 
     private static void checkGateway(PaymentGateway gateway,
                                      java.util.function.Consumer<String> settle) {
-        InMemoryStore data = new InMemoryStore();
-        AccessControl access = new AccessControl(data);
-        PasswordHasher hasher = new Pbkdf2PasswordHasher();
-        AccountService accounts = new AccountService(data, CLOCK, access, hasher,
-                new RecoveryService(data, CLOCK, access, hasher));
-        accounts.bootstrapAdministrator("Admin", "admin@test.local", "Secret123");
-        String admin = accounts.login("admin@test.local", "Secret123");
-        CatalogService catalog = new CatalogService(data, CLOCK, access,
-                new ProductSorter(Map.of(SortOption.PRICE_ASCENDING,
-                        Comparator.comparing(CatalogService.ProductView::price))));
-        CartService carts = new CartService(data, access, catalog);
-        InventoryService inventory = new InventoryService(data, CLOCK, access, catalog);
-        OrderService orders = new OrderService(data, CLOCK, access, carts, inventory, catalog);
-        PaymentService payments = new PaymentService(data, CLOCK, orders, inventory, gateway);
+        StoreApplication app = new StoreApplication(CLOCK, gateway);
+        AccountService accounts = app.accounts();
+        String admin = accounts.login("admin@demo.local", "AdminPass123");
+        CatalogService catalog = app.catalog();
+        CartService carts = app.carts();
+        InventoryService inventory = app.inventory();
+        OrderService orders = app.orders();
+        PaymentService payments = app.payments();
         String category = catalog.createCategory(admin, "Books");
         String product = catalog.createProduct(admin, new ProductDraft("Book", "Design", Money.of("20.50"),
                 "Press", category, List.of(), 5));

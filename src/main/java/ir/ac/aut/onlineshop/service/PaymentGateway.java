@@ -3,7 +3,7 @@ package ir.ac.aut.onlineshop.service;
 import ir.ac.aut.onlineshop.model.Money;
 
 /** PaymentService depends on this interface rather than the gateway implementation. */
-interface PaymentGateway {
+public interface PaymentGateway {
     /** Creates a new unique reference for a non-null order ID and amount. */
     String request(String orderId, Money amount);
     /** Unknown references throw DomainException; pending results are not approved.
