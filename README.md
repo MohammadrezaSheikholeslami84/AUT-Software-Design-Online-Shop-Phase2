@@ -69,7 +69,8 @@ pom.xml
 - Use-case-specific storage interfaces are owned by consumers; `InMemoryStore` implements them using private maps and returns immutable list snapshots. Managed entities retain identity, and their domain methods control state changes. No external storage tier is introduced.
 - `ProductSorter` receives comparator policies at composition time instead of selecting them inside `CatalogService`. Existing five `SortOption` choices remain unchanged.
 - `PasswordHasher` and `PaymentGateway` remain abstractions. Explicit behavioral contracts and tests cover substitutability, validation, stable verification and in-memory storage semantics.
-- Production domain and presentation APIs are preserved. The initial regression suite is unchanged.
+- `ConsoleApp` wires and dispatches focused menu classes. Menu choices, prompts and domain behavior are preserved.
+- `StoreApplication(Clock, PaymentGateway)` accepts alternate gateways. The default CLI retains the simulator and displays settlement controls only for it. The original acceptance scenarios and assertions still run.
 
 ## Verification
 

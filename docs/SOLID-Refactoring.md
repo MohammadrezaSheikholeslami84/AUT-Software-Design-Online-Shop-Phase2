@@ -1,6 +1,6 @@
 # SOLID audit — Phase 2
 
-This is an implementation audit, not a claim that every possible future change is covered. The original phase-one CLI and domain APIs remain unchanged. The source is the submitted ZIP, the official phase 2 brief, week05-solid, software_architecture and the course's original 36 stories.
+This is an implementation audit, not a claim that every possible future change is covered. The original phase-one CLI behavior and domain rules remain unchanged. The source is the submitted ZIP, the official phase 2 brief, week05-solid, software_architecture and the course's original 36 stories.
 
 | Principle | Evidence in the baseline | Phase-two decision | Verification / boundary |
 |---|---|---|---|
@@ -10,7 +10,9 @@ This is an implementation audit, not a claim that every possible future change i
 | ISP | Services were handed the entire concrete InMemoryStore, including unrelated collections. | Nine client-owned storage contracts: AccessControlData, AccountData, RecoveryData, CartData, CatalogData, InventoryData, OrderData, PaymentData, ReviewData. Each declares only operations called by its client. | Compare each interface to actual calls; storage snapshot checks. No service references unrelated storage fields. One adapter implements multiple contracts intentionally; no unnecessary interface per method. |
 | DIP | StoreApplication wired services, but each service held concrete storage and used its raw maps and clock. | Inject the client-owned contract and Clock into relevant services; private Maps in InMemoryStore implement contracts. Keep PaymentGateway and PasswordHasher abstractions; concrete construction occurs in StoreApplication. | javac, full regression suite, alternate gateway; dependency diagrams. Stable domain objects and JDK utilities are not wrapped without justification. |
 
-**DIP boundary.** `PaymentService` uses `OrderService` for ownership checks and order lookup, and `InventoryService` to reserve or release stock. These injected collaborators keep existing business rules in their owning services. The current composition has one implementation of each service. Data access and the payment gateway already use interfaces, and `StoreApplication` selects the simulator for the default CLI sandbox.
+**DIP boundary.** `PaymentService` uses `OrderService` for ownership checks and order lookup, and `InventoryService` to reserve or release stock. These injected collaborators keep existing business rules in their owning services. The current composition has one implementation of each service. Data access and the payment gateway use interfaces. `StoreApplication(Clock, PaymentGateway)` accepts the gateway contract, and the default constructor selects the simulator. The payment menu shows settlement controls only when the simulator is available. The same payment contract tests exercise both simulator and scripted gateway through the composition root.
+
+**CLI responsibility.** `ConsoleApp` wires the menus and dispatches the active session. Account, catalog, cart, order, payment and administrator actions live in focused menu classes. `Terminal` handles prompts and parsing. The menu choices and prompts are preserved.
 
 ## Architecture and abstraction
 
@@ -22,4 +24,4 @@ This is an implementation audit, not a claim that every possible future change i
 
 ## Tests and limits
 
-On JDK 17, `mvn clean test` ran both suites and ended with `BUILD SUCCESS`: 21 acceptance scenarios with 252 assertions and 4 design scenarios with 35 checks. The same suites passed through `scripts/test.sh` in Windows Git Bash. The original acceptance tests were unchanged. Neither test suite is a formal proof of every future implementation's LSP or of every possible input. The project remains a teaching demonstration; production auth, durable transactions and concurrent requests are out of scope.
+On JDK 17, `mvn clean test` ran both suites and ended with `BUILD SUCCESS`: 21 acceptance scenarios with 252 assertions and 4 design scenarios with 35 checks. The same suites passed through `scripts/test.sh` in Windows Git Bash. The original acceptance scenarios and assertions were retained. Fixtures now keep the simulator they inject. Neither test suite is a formal proof of every future implementation's LSP or of every possible input. The project remains a teaching demonstration; production auth, durable transactions and concurrent requests are out of scope.

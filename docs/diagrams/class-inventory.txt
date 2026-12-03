@@ -35,6 +35,15 @@ PaymentService
 ReviewService
 StoreApplication
 ConsoleApp
+GuestMenu
+CustomerMenu
+AccountMenu
+CatalogMenu
+CartMenu
+OrderMenu
+PaymentMenu
+AdminMenu
+Terminal
 Main
 ContactDirectory
 PasswordHasher

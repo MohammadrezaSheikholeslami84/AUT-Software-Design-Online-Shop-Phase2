@@ -81,15 +81,15 @@ def commerce():
     s.save('class-domain-commerce')
 
 def services():
-    s=SVG(1320,730)
+    s=SVG(1320,875)
     s.panel(5,5,1310,230,'A  ·  Composition and entry point')
     s.panel(5,245,540,480,'B  ·  Identity and recovery')
     s.panel(555,245,760,480,'C  ·  Commerce services')
     s.path([(175,80),(270,80)],'dep','creates',(222,68))
     s.path([(105,60),(105,43),(660,43),(660,60)],'dep','creates',(380,38))
-    s.path([(420,80),(565,80)],'nav','app',(495,69))
+    s.path([(420,80),(565,80)],'dep','wires via',(495,69))
     xs=[86,250,414,578,742,906,1070,1234]
-    names=['AccountService','CatalogService','CartService','OrderService','InventoryService','PaymentService','ReviewService','Simulated\nPaymentGateway']
+    names=['AccountService','CatalogService','CartService','OrderService','InventoryService','PaymentService','ReviewService','«interface»\nPaymentGateway']
     for i,(x,n) in enumerate(zip(xs,names)):
         sx=588+i*20
         s.path([(sx,101),(sx,124),(x,154),(x,174)],'nav')
@@ -123,6 +123,14 @@ def services():
     s.text(20,711,'Solid open arrow: navigable association.',15,'start',fill=GRAY)
     rr=[('CatalogService',[('AccessControl','nav'),('ProductSorter','nav')]),('CartService',[('AccessControl','nav'),('CatalogService','nav')]),('OrderService',[('AccessControl','nav'),('CartService','nav'),('CatalogService','nav'),('InventoryService','nav')]),('InventoryService',[('AccessControl','nav'),('CatalogService','nav')]),('ReviewService',[('AccessControl','nav'),('CatalogService','nav')]),('PaymentService',[('OrderService','nav'),('InventoryService','nav'),('«interface»\nPaymentGateway','nav')]),('Simulated\nPaymentGateway',[('«interface»\nPaymentGateway','real')])]
     for i,(src,tg) in enumerate(rr): row(302+i*64,src,tg,'commerce')
+    s.panel(5,735,1310,135,'D  ·  Terminal menu wiring')
+    s.cls(660,776,155,32,'ConsoleApp',size=15)
+    menus=['GuestMenu','CustomerMenu','AdminMenu','AccountMenu',
+           'CatalogMenu','CartMenu','OrderMenu','PaymentMenu']
+    for i,name in enumerate(menus):
+        target=90+i*163
+        s.path([(590+i*20,792),(590+i*20,802),(target,818),(target,827)],'dep')
+        s.cls(target,844,146,34,name,size=15)
     s.save('class-services')
 
 def payment():
@@ -140,6 +148,8 @@ def payment():
     s.path([(x,301),(x,311)],'flow','[no]',(355,309)); s.path([(462,275),(544,275),(544,358),(343,358)],'flow','[yes]',(506,267))
     s.path([(x,347),(x,351)],'flow'); s.diamond(x,358,20,14,''); s.path([(x,365),(x,369)],'flow'); s.path([(x,417),(x,419)],'flow'); s.diamond(x,425,20,12,''); s.path([(x,431),(x,433)],'flow'); s.path([(x,477),(x,491)],'flow')
     s.path([(193,517),(92,517),(92,559)],'flow','[wait / invalid]',(141,506)); s.circle(92,570,'end')
+    s.path([(473,517),(595,517),(595,559)],'flow','[no simulator]',(537,505))
+    s.circle(595,570,'end')
     s.path([(x,543),(x,574)],'flow','[approve / decline]',(438,563)); s.path([(x,618),(x,637)],'flow'); s.circle(x,650,'connector','V')
     s.action(x,145,320,44,'requestPayment(): validate\norder ownership and status')
     s.diamond(x,209,280,56,'Pending attempt\nexists?',16)
@@ -147,7 +157,7 @@ def payment():
     s.action(x,329,260,36,'inventory.reserve(order)')
     s.action(x,393,340,48,'gateway.request(orderId, amount)\nCreate and save PENDING attempt',16)
     s.action(x,455,304,44,'Display reference and amount')
-    s.diamond(x,517,280,52,'Sandbox decision?',16)
+    s.diamond(x,517,280,52,'Sandbox action?',16)
     s.action(x,596,360,44,'simulateSettlement(reference,\napproved)',16)
     # refresh and verification. Separate error connectors represent CLI exception path.
     x=995
