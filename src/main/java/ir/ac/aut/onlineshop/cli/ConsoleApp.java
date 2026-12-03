@@ -18,7 +18,7 @@ public final class ConsoleApp {
         CatalogMenu catalog = new CatalogMenu(app.catalog(), app.reviews(), terminal);
         CartMenu cart = new CartMenu(app.carts(), terminal);
         OrderMenu orders = new OrderMenu(app.accounts(), app.orders(), cart, terminal);
-        PaymentMenu payments = new PaymentMenu(app, terminal);
+        PaymentMenu payments = new PaymentMenu(app.payments(), app.sandboxGateway(), terminal);
         guest = new GuestMenu(account, catalog, terminal);
         customer = new CustomerMenu(account, catalog, cart, orders, payments, terminal);
         admin = new AdminMenu(app.catalog(), app.inventory(), catalog, orders, account, terminal);

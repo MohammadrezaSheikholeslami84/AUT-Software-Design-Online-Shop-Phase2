@@ -1,15 +1,19 @@
 package ir.ac.aut.onlineshop.cli;
 
 import ir.ac.aut.onlineshop.service.PaymentService;
-import ir.ac.aut.onlineshop.service.StoreApplication;
+import ir.ac.aut.onlineshop.service.SimulatedPaymentGateway;
 import java.io.IOException;
+import java.util.Optional;
 
 final class PaymentMenu {
-    private final StoreApplication app;
+    private final PaymentService payments;
+    private final Optional<SimulatedPaymentGateway> sandboxGateway;
     private final Terminal terminal;
 
-    PaymentMenu(StoreApplication app, Terminal terminal) {
-        this.app = app;
+    PaymentMenu(PaymentService payments, Optional<SimulatedPaymentGateway> sandboxGateway,
+                Terminal terminal) {
+        this.payments = payments;
+        this.sandboxGateway = sandboxGateway;
         this.terminal = terminal;
     }
 
@@ -20,7 +24,7 @@ final class PaymentMenu {
             case "2" -> {
                 String orderId = terminal.ask("Your order ID");
                 String reference = terminal.ask("Existing gateway reference");
-                System.out.println("Verified outcome: " + app.payments()
+                System.out.println("Verified outcome: " + payments
                         .refreshMyPayment(sessionToken, orderId, reference).status());
             }
             default -> System.out.println("Unknown choice");
@@ -29,13 +33,17 @@ final class PaymentMenu {
 
     private void requestPayment(String sessionToken) throws IOException {
         String orderId = terminal.ask("Unpaid confirmed order ID");
-        PaymentService.PaymentView attempt = app.payments().requestPayment(sessionToken, orderId);
+        PaymentService.PaymentView attempt = payments.requestPayment(sessionToken, orderId);
         System.out.println("Gateway reference: " + attempt.gatewayReference()
                 + " | amount: " + attempt.amount());
+        if (sandboxGateway.isEmpty()) {
+            return;
+        }
+        SimulatedPaymentGateway simulator = sandboxGateway.get();
         System.out.println("Sandbox only: 1 Gateway approves | 2 Gateway declines | 3 Wait");
         switch (terminal.ask("Gateway simulation")) {
-            case "1" -> app.simulatedGateway().simulateSettlement(attempt.gatewayReference(), true);
-            case "2" -> app.simulatedGateway().simulateSettlement(
+            case "1" -> simulator.simulateSettlement(attempt.gatewayReference(), true);
+            case "2" -> simulator.simulateSettlement(
                     attempt.gatewayReference(), false);
             case "3" -> {
                 System.out.println("Payment still pending");
@@ -47,12 +55,12 @@ final class PaymentMenu {
             }
         }
         System.out.println("Verified outcome: "
-                + app.payments().verifyGatewayResult(attempt.gatewayReference()).status());
+                + payments.verifyGatewayResult(attempt.gatewayReference()).status());
     }
 
     void paymentHistory(String sessionToken) throws IOException {
         String orderId = terminal.ask("Your order ID");
-        var attempts = app.payments().paymentHistory(sessionToken, orderId);
+        var attempts = payments.paymentHistory(sessionToken, orderId);
         if (attempts.isEmpty()) {
             System.out.println("No payment attempts have been recorded for this order");
         }

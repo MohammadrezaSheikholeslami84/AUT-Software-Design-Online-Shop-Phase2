@@ -6,6 +6,7 @@ import java.time.Clock;
 import java.util.Comparator;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 
 /** Composition root shared by tests and CLI, without third-party frameworks. */
 public final class StoreApplication {
@@ -16,18 +17,22 @@ public final class StoreApplication {
     private final OrderService orders;
     private final PaymentService payments;
     private final ReviewService reviews;
-    private final SimulatedPaymentGateway simulator;
+    private final PaymentGateway gateway;
 
     public StoreApplication() {
         this(Clock.systemUTC());
     }
 
     public StoreApplication(Clock clock) {
-        Objects.requireNonNull(clock);
+        this(clock, new SimulatedPaymentGateway());
+    }
+
+    public StoreApplication(Clock clock, PaymentGateway gateway) {
+        Objects.requireNonNull(clock, "clock");
+        this.gateway = Objects.requireNonNull(gateway, "gateway");
         InMemoryStore store = new InMemoryStore();
         AccessControl access = new AccessControl(store);
         PasswordHasher hasher = new Pbkdf2PasswordHasher();
-        simulator = new SimulatedPaymentGateway();
         RecoveryService recovery = new RecoveryService(store, clock, access, hasher);
         accounts = new AccountService(store, clock, access, hasher, recovery);
         // The sandbox administrator is seeded only during initial composition.
@@ -42,7 +47,7 @@ public final class StoreApplication {
         carts = new CartService(store, access, catalog);
         inventory = new InventoryService(store, clock, access, catalog);
         orders = new OrderService(store, clock, access, carts, inventory, catalog);
-        payments = new PaymentService(store, clock, orders, inventory, simulator);
+        payments = new PaymentService(store, clock, orders, inventory, gateway);
         reviews = new ReviewService(store, clock, access, catalog);
     }
 
@@ -74,7 +79,9 @@ public final class StoreApplication {
         return reviews;
     }
 
-    public SimulatedPaymentGateway simulatedGateway() {
-        return simulator;
+    /** Gives the terminal access to settlement controls only for its sandbox gateway. */
+    public Optional<SimulatedPaymentGateway> sandboxGateway() {
+        return gateway instanceof SimulatedPaymentGateway simulator
+                ? Optional.of(simulator) : Optional.empty();
     }
 }
