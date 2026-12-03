@@ -42,6 +42,9 @@
 <path d="M193,517 L92,517 L92,559" fill="none" stroke="#315775" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
 <text x="141" y="506" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="normal" fill="#172e43">[wait / invalid]</text>
 <circle cx="92" cy="570" r="11" fill="white" stroke="#315775" stroke-width="1.4"/><circle cx="92" cy="570" r="7.5" fill="#172e43"/>
+<path d="M473,517 L595,517 L595,559" fill="none" stroke="#315775" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="537" y="505" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="normal" fill="#172e43">[no simulator]</text>
+<circle cx="595" cy="570" r="11" fill="white" stroke="#315775" stroke-width="1.4"/><circle cx="595" cy="570" r="7.5" fill="#172e43"/>
 <path d="M333,543 L333,574" fill="none" stroke="#315775" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
 <text x="438" y="563" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="normal" fill="#172e43">[approve / decline]</text>
 <path d="M333,618 L333,637" fill="none" stroke="#315775" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
@@ -63,7 +66,7 @@
 <rect x="181.0" y="433.0" width="304" height="44" rx="10" fill="#f0f5fa" stroke="#315775" stroke-width="1.3"/>
 <text x="333" y="460.78" font-family="DejaVu Sans, sans-serif" font-size="17" text-anchor="middle" font-weight="normal" fill="#172e43">Display reference and amount</text>
 <path d="M333,491.0 L473.0,517 L333,543.0 L193.0,517 Z" fill="#f0f5fa" stroke="#315775" stroke-width="1.4"/>
-<text x="333" y="522.44" font-family="DejaVu Sans, sans-serif" font-size="16" text-anchor="middle" font-weight="normal" fill="#172e43">Sandbox decision?</text>
+<text x="333" y="522.44" font-family="DejaVu Sans, sans-serif" font-size="16" text-anchor="middle" font-weight="normal" fill="#172e43">Sandbox action?</text>
 <rect x="153.0" y="574.0" width="360" height="44" rx="10" fill="#f0f5fa" stroke="#315775" stroke-width="1.3"/>
 <text x="333" y="592.48" font-family="DejaVu Sans, sans-serif" font-size="16" text-anchor="middle" font-weight="normal" fill="#172e43">simulateSettlement(reference,</text>
 <text x="333" y="610.4000000000001" font-family="DejaVu Sans, sans-serif" font-size="16" text-anchor="middle" font-weight="normal" fill="#172e43">approved)</text>
