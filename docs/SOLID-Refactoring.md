@@ -10,6 +10,8 @@ This is an implementation audit, not a claim that every possible future change i
 | ISP | Services were handed the entire concrete InMemoryStore, including unrelated collections. | Nine client-owned storage contracts: AccessControlData, AccountData, RecoveryData, CartData, CatalogData, InventoryData, OrderData, PaymentData, ReviewData. Each declares only operations called by its client. | Compare each interface to actual calls; storage snapshot checks. No service references unrelated storage fields. One adapter implements multiple contracts intentionally; no unnecessary interface per method. |
 | DIP | StoreApplication wired services, but each service held concrete storage and used its raw maps and clock. | Inject the client-owned contract and Clock into relevant services; private Maps in InMemoryStore implement contracts. Keep PaymentGateway and PasswordHasher abstractions; concrete construction occurs in StoreApplication. | javac, full regression suite, alternate gateway; dependency diagrams. Stable domain objects and JDK utilities are not wrapped without justification. |
 
+**DIP boundary.** `PaymentService` uses `OrderService` for ownership checks and order lookup, and `InventoryService` to reserve or release stock. These injected collaborators keep existing business rules in their owning services. The current composition has one implementation of each service. Data access and the payment gateway already use interfaces, and `StoreApplication` selects the simulator for the default CLI sandbox.
+
 ## Architecture and abstraction
 
 - Main and StoreApplication are composition/bootstrap. Presentation consumes services and domain value types; the CLI's direct simulator calls are explicitly sandbox tooling, not an actual financial integration.
