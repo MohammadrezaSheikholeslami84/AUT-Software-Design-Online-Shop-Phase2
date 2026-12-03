@@ -159,7 +159,7 @@ if parts: svg_out(f'class-detail-{page:02}', ''.join(parts),h=max(700,maxh+20))
 (OUT/'class-inventory.txt').write_text('\n'.join(ordered)+'\n', encoding='utf-8')
 # Sequence diagram: one paid checkout scenario across request and verification views.
 # The activity diagrams describe the rejected, retry, pending and idempotent alternatives.
-def sequence(name, participants, messages, notes=(), create=None):
+def sequence(name, participants, messages, notes=(), create=None, optional=None):
     width = max(1120, 178*len(participants)+36)
     xs = [90+i*(width-180)/(len(participants)-1) for i in range(len(participants))]
     height=90+len(messages)*35+50
@@ -171,6 +171,14 @@ def sequence(name, participants, messages, notes=(), create=None):
         c+=f'<line x1="{x}" y1="{top+44}" x2="{x}" y2="{height-12}" stroke="#8fa5b7" stroke-dasharray="5 5"/>'
     for i,(a,b,t,ret) in enumerate(messages):
         y=90+i*35; x1,x2=xs[a],xs[b]; dashed=' stroke-dasharray="5 4"' if ret else ''
+        if optional is not None and i == optional[0]:
+            left, right = min(x1, x2) - 25, max(x1, x2) + 25
+            top = y - 34
+            c += f'<rect x="{left}" y="{top}" width="{right-left}" height="53" fill="none" stroke="#315775"/>'
+            c += (f'<path d="M{left} {top} h36 v12 l-6 6 h-30 z" '
+                  'fill="#e4eef7" stroke="#315775"/>')
+            c += svg_text(left+5, top+13, 'opt', 11, 'bold', family='DejaVu Sans')
+            c += svg_text(left+43, top+13, f'[{optional[1]}]', 11, family='DejaVu Sans')
         if a==b:
             c+=f'<path d="M{x1} {y-8} h38 v18 h-38" fill="none" stroke="#315775" marker-end="url(#call)"/>'+svg_text(x1+43,y-10,t,11.0,family="DejaVu Sans")
         else:
@@ -181,9 +189,24 @@ def sequence(name, participants, messages, notes=(), create=None):
                 c+=svg_text((x1+end)/2,y-7-13*(len(textwrap.wrap(t,max(16,int(abs(end-x1)/6.8)),break_long_words=False))-j-1),line,11,anchor="middle",family="DejaVu Sans")
     for y,t in notes:c+=svg_text(12,y,t,11,weight="bold",family="DejaVu Sans")
     svg_out(name,c,int(width),height)
-sequence('sequence-payment-request', ['customer','cli|ConsoleApp','payments|PaymentService','orders|OrderService','data|PaymentData','gateway|PaymentGateway','attempt|PaymentAttempt'],[
- (0,1,'Choose payment request',False),(1,2,'requestPayment(token, orderId)',False),(2,3,'ownOrder(token, orderId)',False),(3,2,'owned Order [PENDING_PAYMENT]',True),(2,4,'listPayments()',False),(4,2,'no pending attempt for order',True),(2,2,'[stock already reserved]',False),(2,5,'request(order.id(), order.amount())',False),(5,2,'gateway reference',True),(2,6,'«create» PaymentAttempt',False),(2,4,'savePayment(attempt)',False),(2,1,'PaymentView (PENDING)',True),(1,0,'Display reference and amount',True)
-],create=(6,9))
+sequence('sequence-payment-request', [
+    'customer', 'cli|ConsoleApp', 'payments|PaymentService', 'inventory|InventoryService',
+    'orders|OrderService', 'data|PaymentData', 'gateway|PaymentGateway', 'attempt|PaymentAttempt',
+], [
+    (0, 1, 'Choose payment request', False),
+    (1, 2, 'requestPayment(token, orderId)', False),
+    (2, 4, 'ownOrder(token, orderId)', False),
+    (4, 2, 'owned Order [PENDING_PAYMENT]', True),
+    (2, 5, 'listPayments()', False),
+    (5, 2, 'no pending attempt for order', True),
+    (2, 3, 'reserve(order)', False),
+    (2, 6, 'request(order.id(), order.amount())', False),
+    (6, 2, 'gateway reference', True),
+    (2, 7, '«create» PaymentAttempt', False),
+    (2, 5, 'savePayment(attempt)', False),
+    (2, 1, 'PaymentView (PENDING)', True),
+    (1, 0, 'Display reference and amount', True),
+], create=(7, 9), optional=(6, 'order not reserved'))
 sequence('sequence-payment', ['customer','cli|ConsoleApp','payments|PaymentService','data|PaymentData','gateway|SimulatedPaymentGateway','orders|OrderService','order|Order','attempt|PaymentAttempt'],[
  (0,1,'Choose gateway approval (sandbox)',False),(1,4,'simulateSettlement(ref, true)',False),(1,2,'verifyGatewayResult(ref)',False),(2,3,'findPayment(ref)',False),(3,2,'PaymentAttempt [PENDING]',True),(2,4,'verify(ref)',False),(4,2,'GatewayResult: settled, approved, amount',True),(2,5,'requireOrder(payment.orderId())',False),(5,2,'Order [PENDING_PAYMENT]',True),(2,2,'[exact amount; stock reserved]',False),(2,6,'markPaid()',False),(2,7,'finish(SUCCEEDED)',False),(2,1,'PaymentView (SUCCEEDED)',True),(1,0,'Display verified status',True)
 ])
