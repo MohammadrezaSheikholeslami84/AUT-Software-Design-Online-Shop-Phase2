@@ -132,8 +132,13 @@ def wrap_line(s, width=72):
 def esc(s):return html.escape(str(s),quote=True)
 def svg_text(x,y,s,fs=13,weight='normal',anchor='start',color='#1c344a',family='DejaVu Sans Mono'):
     return f'<text x="{x}" y="{y}" font-family="{family}" font-size="{fs}" font-weight="{weight}" text-anchor="{anchor}" fill="{color}">{esc(s)}</text>'
-def svg_out(name,content,w=1120,h=700):
-    (OUT/(name+'.svg')).write_text(f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}"><rect width="100%" height="100%" fill="white"/>{content}</svg>', encoding='utf-8')
+def svg_document(content, w=1120, h=700):
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" '
+            f'viewBox="0 0 {w} {h}"><rect width="100%" height="100%" fill="white"/>'
+            f'{content}</svg>')
+
+def svg_out(name, content, w=1120, h=700):
+    (OUT/(name+'.svg')).write_text(svg_document(content, w, h), encoding='utf-8')
 def boxinfo(name):
     kind,fields,methods=blocks[name]; fs=12.1; width=74
     f=[l for line in fields for l in wrap_line(line,width)] or ['—']; m=[l for line in methods for l in wrap_line(line,width)] or ['—']
@@ -151,15 +156,18 @@ ordered=[]
 for group in [['User','Address','AddressDetails','Role','Session','RecoveryChallenge','ShoppingCart','CartLine','Money','Product','Category','ProductDraft','ProductUpdate','ProductFilter','SortOption','Order','OrderLine','OrderStatus','PaymentAttempt','PaymentStatus','Review','Rating','InventoryChange','InventoryChangeReason','DomainException'],services+['PaymentGateway.GatewayResult'],[p for s,p in portpairs],['InMemoryStore','AccountService.Profile','CatalogService.CategoryView','CatalogService.ProductView','CartService.CartView','OrderService.OrderView','PaymentService.PaymentView','ReviewService.ReviewView','PaymentGateway.GatewayResult']]:
     ordered += [n for n in group if n in blocks and n not in ordered]
 ordered += [n for n in blocks if n not in ordered]
-page=1; col=0; y=12; parts=[]; maxh=0
+detail_pages = []
+col=0; y=12; parts=[]; maxh=0
 for n in ordered:
     h=boxinfo(n)[3]
     if y+h>682 and y>12:
         col+=1;y=12
     if col>=2:
-        svg_out(f'class-detail-{page:02}', ''.join(parts),h=max(700,maxh+20));page+=1;col=0;y=12;parts=[];maxh=0
+        detail_pages.append(svg_document(''.join(parts), h=max(700,maxh+20)))
+        col=0;y=12;parts=[];maxh=0
     c,h=classbox(n,8+col*558,y,550);parts.append(c);y+=h+12;maxh=max(maxh,y)
-if parts: svg_out(f'class-detail-{page:02}', ''.join(parts),h=max(700,maxh+20))
+if parts:
+    detail_pages.append(svg_document(''.join(parts), h=max(700,maxh+20)))
 (OUT/'class-inventory.txt').write_text('\n'.join(ordered)+'\n', encoding='utf-8')
 # Sequence diagram: one paid checkout scenario across request and verification views.
 # The activity diagrams describe the rejected, retry, pending and idempotent alternatives.
@@ -217,4 +225,13 @@ sequence('sequence-payment', ['customer','cli|PaymentMenu','payments|PaymentServ
 # Render the dense logical graphs as page-optimized SVG views.
 from layout_uml import commerce, services as layout_services, payment
 commerce(); layout_services(); payment()
-print(f'Generated {len(blocks)} production classifiers and {page} class detail sheets.')
+# Replace managed sheets only after diagram rendering succeeds.
+current_detail_names = set()
+for index, sheet in enumerate(detail_pages, start=1):
+    name = f'class-detail-{index:02}.svg'
+    (OUT/name).write_text(sheet, encoding='utf-8')
+    current_detail_names.add(name)
+for detail in OUT.glob('class-detail-*.svg'):
+    if re.fullmatch(r'class-detail-[0-9]{2,}\.svg', detail.name) and detail.name not in current_detail_names:
+        detail.unlink()
+print(f'Generated {len(blocks)} production classifiers and {len(detail_pages)} class detail sheets.')

@@ -40,10 +40,22 @@ public final class PaymentService {
                 return project(payment);
             }
         }
-        if (!order.isStockReserved()) {
+        boolean reservedForRequest = !order.isStockReserved();
+        if (reservedForRequest) {
             inventory.reserve(order);
         }
-        String reference = gateway.request(order.id(), order.amount());
+        String reference;
+        try {
+            reference = gateway.request(order.id(), order.amount());
+            if (data.findPayment(reference) != null) {
+                throw new DomainException("Gateway returned a duplicate payment reference");
+            }
+        } catch (RuntimeException rejection) {
+            if (reservedForRequest) {
+                inventory.release(order, InventoryChangeReason.FAILED_PAYMENT_RELEASE);
+            }
+            throw rejection;
+        }
         PaymentAttempt payment = new PaymentAttempt(UUID.randomUUID().toString(), order.id(), reference,
                 order.amount(), clock.instant());
         data.savePayment(payment);
@@ -65,6 +77,9 @@ public final class PaymentService {
         PaymentGateway.GatewayResult verification = gateway.verify(gatewayReference);
         if (!verification.settled()) {
             return project(payment);
+        }
+        if (verification.approved() && verification.verifiedAmount() == null) {
+            throw new DomainException("Gateway approval is missing the verified amount");
         }
         Order order = orders.requireOrder(payment.orderId());
         boolean verified = verification.approved()
