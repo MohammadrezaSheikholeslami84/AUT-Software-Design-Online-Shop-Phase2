@@ -2,6 +2,7 @@ package ir.ac.aut.onlineshop.service;
 
 import ir.ac.aut.onlineshop.model.AddressDetails;
 import ir.ac.aut.onlineshop.model.DomainException;
+import ir.ac.aut.onlineshop.model.InventoryChangeReason;
 import ir.ac.aut.onlineshop.model.Money;
 import ir.ac.aut.onlineshop.model.OrderStatus;
 import ir.ac.aut.onlineshop.model.PaymentStatus;
@@ -29,9 +30,10 @@ public final class DesignContractTests {
     public static void main(String[] args) {
         repositoryContract();
         gatewaySubstitution();
+        rejectedPaymentRequestRestoresStock();
         sortingPolicy();
         passwordContract();
-        System.out.println("PASS: 4 design scenarios; " + checks + " checks");
+        System.out.println("PASS: 5 design scenarios; " + checks + " checks");
     }
 
     private static void repositoryContract() {
@@ -101,6 +103,58 @@ public final class DesignContractTests {
         check(inventory.viewInventory(admin).get(product) == 3);
     }
 
+    private static void rejectedPaymentRequestRestoresStock() {
+        ScriptedGateway gateway = new ScriptedGateway();
+        StoreApplication app = new StoreApplication(CLOCK, gateway);
+        String admin = app.accounts().login("admin@demo.local", "AdminPass123");
+        String category = app.catalog().createCategory(admin, "Books");
+        String product = app.catalog().createProduct(admin,
+                new ProductDraft("Book", "Design", Money.of("20.50"), "Press", category,
+                        List.of(), 5));
+        app.accounts().register("Alice", "alice@test.local", null, "Secret123");
+        String customer = app.accounts().login("alice@test.local", "Secret123");
+        String address = app.accounts().addAddress(customer, new AddressDetails("Alice", "+989111234567",
+                "Iran", "Tehran", "Test street", "1234567890", "Home"), true);
+        app.carts().addProduct(customer, product, 2);
+        String order = app.orders().beginCheckout(customer);
+        app.orders().selectShippingAddress(customer, order, address);
+        app.orders().confirmCheckout(customer, order);
+
+        var checkoutAudit = app.inventory().stockHistory(admin, product);
+        gateway.rejectNextRequest();
+        expect(IllegalStateException.class, () -> app.payments().requestPayment(customer, order));
+        check(app.inventory().viewInventory(admin).get(product) == 3);
+        check(app.inventory().stockHistory(admin, product).equals(checkoutAudit));
+        check(app.payments().paymentHistory(customer, order).isEmpty());
+
+        var attempt = app.payments().requestPayment(customer, order);
+        gateway.settle(attempt.gatewayReference(), false);
+        check(app.payments().verifyGatewayResult(attempt.gatewayReference()).status() == PaymentStatus.FAILED);
+        check(app.inventory().viewInventory(admin).get(product) == 5);
+        var history = app.payments().paymentHistory(customer, order);
+        int auditSize = app.inventory().stockHistory(admin, product).size();
+
+        gateway.rejectNextRequest();
+        expect(IllegalStateException.class, () -> app.payments().requestPayment(customer, order));
+        check(app.inventory().viewInventory(admin).get(product) == 5);
+        check(app.orders().myOrder(customer, order).status() == OrderStatus.PENDING_PAYMENT);
+        check(app.payments().paymentHistory(customer, order).equals(history));
+        var audit = app.inventory().stockHistory(admin, product);
+        check(audit.size() == auditSize + 2);
+        check(audit.get(auditSize).reason() == InventoryChangeReason.ORDER_RESERVATION);
+        check(audit.get(auditSize + 1).reason() == InventoryChangeReason.FAILED_PAYMENT_RELEASE);
+
+        var retry = app.payments().requestPayment(customer, order);
+        check(!retry.gatewayReference().equals(attempt.gatewayReference()));
+        check(retry.status() == PaymentStatus.PENDING);
+        check(app.inventory().viewInventory(admin).get(product) == 3);
+        check(app.payments().paymentHistory(customer, order).equals(List.of(history.get(0), retry)));
+        gateway.settle(retry.gatewayReference());
+        check(app.payments().verifyGatewayResult(retry.gatewayReference()).status() == PaymentStatus.SUCCEEDED);
+        check(app.orders().myOrder(customer, order).status() == OrderStatus.PAID);
+        check(app.inventory().viewInventory(admin).get(product) == 3);
+    }
+
     private static void sortingPolicy() {
         StoreApplication app = new StoreApplication(CLOCK);
         String admin = app.accounts().login("admin@demo.local", "AdminPass123");
@@ -150,13 +204,22 @@ public final class DesignContractTests {
     /** Alternative test implementation of the same gateway contract. */
     private static final class ScriptedGateway implements PaymentGateway {
         private final Map<String, Money> amounts = new java.util.LinkedHashMap<>();
-        private final java.util.Set<String> settled = new java.util.HashSet<>();
+        private final Map<String, Boolean> settled = new java.util.HashMap<>();
+        private boolean rejectNextRequest;
+
+        void rejectNextRequest() {
+            rejectNextRequest = true;
+        }
 
         @Override
         public String request(String orderId, Money amount) {
             java.util.Objects.requireNonNull(orderId);
             java.util.Objects.requireNonNull(amount);
-            String reference = "scripted-" + java.util.UUID.randomUUID();
+            if (rejectNextRequest) {
+                rejectNextRequest = false;
+                throw new IllegalStateException("Gateway rejected request");
+            }
+            String reference = "scripted-" + amounts.size();
             amounts.put(reference, amount);
             return reference;
         }
@@ -167,13 +230,18 @@ public final class DesignContractTests {
             if (amount == null) {
                 throw new DomainException("Unknown payment reference");
             }
-            boolean done = settled.contains(reference);
-            return new GatewayResult(done, done, done ? amount : Money.ZERO);
+            Boolean approved = settled.get(reference);
+            boolean done = approved != null;
+            return new GatewayResult(done, Boolean.TRUE.equals(approved), done ? amount : Money.ZERO);
         }
 
         void settle(String reference) {
+            settle(reference, true);
+        }
+
+        void settle(String reference, boolean approved) {
             verify(reference);
-            settled.add(reference);
+            settled.put(reference, approved);
         }
     }
 }
