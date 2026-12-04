@@ -3,6 +3,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 mkdir -p target/classes target/test-classes
+find target/classes target/test-classes -type f -name '*.class' -delete
 find src/main/java -name '*.java' | sort > target/main-sources.txt
 find src/test/java -name '*.java' | sort > target/test-sources.txt
 javac --release 17 -parameters -encoding UTF-8 -d target/classes @target/main-sources.txt

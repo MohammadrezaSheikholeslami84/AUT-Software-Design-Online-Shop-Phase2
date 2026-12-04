@@ -47,6 +47,9 @@ public final class PaymentService {
         String reference;
         try {
             reference = gateway.request(order.id(), order.amount());
+            if (data.findPayment(reference) != null) {
+                throw new DomainException("Gateway returned a duplicate payment reference");
+            }
         } catch (RuntimeException rejection) {
             if (reservedForRequest) {
                 inventory.release(order, InventoryChangeReason.FAILED_PAYMENT_RELEASE);
@@ -74,6 +77,9 @@ public final class PaymentService {
         PaymentGateway.GatewayResult verification = gateway.verify(gatewayReference);
         if (!verification.settled()) {
             return project(payment);
+        }
+        if (verification.approved() && verification.verifiedAmount() == null) {
+            throw new DomainException("Gateway approval is missing the verified amount");
         }
         Order order = orders.requireOrder(payment.orderId());
         boolean verified = verification.approved()

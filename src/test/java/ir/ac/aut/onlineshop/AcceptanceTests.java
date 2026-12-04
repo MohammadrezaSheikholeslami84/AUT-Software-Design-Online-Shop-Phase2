@@ -32,6 +32,7 @@ import java.time.Instant;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -82,6 +83,7 @@ public final class AcceptanceTests {
                 AcceptanceTests::consoleRegistrationAndRecovery);
         run("CLI: declining checkout cancels the draft and keeps the cart",
                 AcceptanceTests::consoleDeclinedCheckoutCancelsDraft);
+        run("CLI: enum choices work under different locales", AcceptanceTests::localeIndependentMenuOptions);
         System.out.println("PASS: " + scenarios + " scenarios; " + assertions + " assertions");
     }
 
@@ -846,6 +848,29 @@ public final class AcceptanceTests {
         equal(5, f.app.inventory().viewInventory(f.admin).get(f.product));
         String again = f.app.accounts().login("alice@test.local", "Secret123");
         equal(Money.of("20.50"), f.app.carts().view(again).total());
+    }
+
+    private static void localeIndependentMenuOptions() {
+        Fixture f = fixture();
+        f.app.carts().addProduct(f.aliceSession, f.product, 1);
+        String order = f.app.orders().beginCheckout(f.aliceSession);
+        f.app.orders().selectShippingAddress(f.aliceSession, order, f.aliceAddress);
+        f.app.orders().confirmCheckout(f.aliceSession, order);
+        Locale original = Locale.getDefault();
+        try {
+            for (Locale locale : List.of(Locale.ROOT, Locale.forLanguageTag("tr-TR"))) {
+                Locale.setDefault(locale);
+                String output = runConsole(f.app, "6\n3\nprice_ascending\n"
+                        + "2\nadmin@demo.local\nAdminPass123\n"
+                        + "7\npending_payment\nn\nn\n"
+                        + "7\ninvalid\n9\n0\n");
+                check(output.contains("Java Book"));
+                check(output.contains(order + " | PENDING_PAYMENT"));
+                check(output.contains("OrderStatus.INVALID"));
+            }
+        } finally {
+            Locale.setDefault(original);
+        }
     }
 
     private static String runConsole(StoreApplication app, String input) {
