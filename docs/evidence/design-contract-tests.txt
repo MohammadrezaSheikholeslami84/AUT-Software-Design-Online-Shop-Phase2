@@ -1,1 +1,1 @@
-PASS: 4 design scenarios; 35 checks
+PASS: 7 design scenarios; 73 checks
