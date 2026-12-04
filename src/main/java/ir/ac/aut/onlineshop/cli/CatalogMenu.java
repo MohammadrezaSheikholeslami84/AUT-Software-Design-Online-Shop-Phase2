@@ -7,6 +7,7 @@ import ir.ac.aut.onlineshop.service.ReviewService;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 
 final class CatalogMenu {
     private final CatalogService catalog;
@@ -57,7 +58,7 @@ final class CatalogMenu {
             }
             case "3" -> {
                 System.out.println("Sort options: " + Arrays.toString(SortOption.values()));
-                SortOption option = SortOption.valueOf(terminal.ask("Sort option").toUpperCase());
+                SortOption option = SortOption.valueOf(terminal.ask("Sort option").toUpperCase(Locale.ROOT));
                 printProducts(catalog.sort(catalog.browse(), option));
             }
             default -> System.out.println("Unknown choice");
