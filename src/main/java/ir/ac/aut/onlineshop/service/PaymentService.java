@@ -78,6 +78,9 @@ public final class PaymentService {
         if (!verification.settled()) {
             return project(payment);
         }
+        if (verification.approved() && verification.verifiedAmount() == null) {
+            throw new DomainException("Gateway approval is missing the verified amount");
+        }
         Order order = orders.requireOrder(payment.orderId());
         boolean verified = verification.approved()
                 && verification.verifiedAmount().equals(order.amount())
