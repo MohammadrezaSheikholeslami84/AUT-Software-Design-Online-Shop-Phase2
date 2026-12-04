@@ -19,4 +19,5 @@ PASS: Order cancellation releases reserved stock (customer and administrator)
 PASS: US04: recovery code replacement, isolation and one-time use
 PASS: CLI: registration shows a recovery code that resets the password once
 PASS: CLI: declining checkout cancels the draft and keeps the cart
-PASS: 21 scenarios; 252 assertions
+PASS: CLI: enum choices work under different locales
+PASS: 22 scenarios; 258 assertions
