@@ -31,9 +31,10 @@ public final class DesignContractTests {
         repositoryContract();
         gatewaySubstitution();
         rejectedPaymentRequestRestoresStock();
+        duplicateGatewayReferencePreservesAttempts();
         sortingPolicy();
         passwordContract();
-        System.out.println("PASS: 5 design scenarios; " + checks + " checks");
+        System.out.println("PASS: 6 design scenarios; " + checks + " checks");
     }
 
     private static void repositoryContract() {
@@ -115,10 +116,7 @@ public final class DesignContractTests {
         String customer = app.accounts().login("alice@test.local", "Secret123");
         String address = app.accounts().addAddress(customer, new AddressDetails("Alice", "+989111234567",
                 "Iran", "Tehran", "Test street", "1234567890", "Home"), true);
-        app.carts().addProduct(customer, product, 2);
-        String order = app.orders().beginCheckout(customer);
-        app.orders().selectShippingAddress(customer, order, address);
-        app.orders().confirmCheckout(customer, order);
+        String order = confirmOrder(app, customer, address, product);
 
         var checkoutAudit = app.inventory().stockHistory(admin, product);
         gateway.rejectNextRequest();
@@ -153,6 +151,51 @@ public final class DesignContractTests {
         check(app.payments().verifyGatewayResult(retry.gatewayReference()).status() == PaymentStatus.SUCCEEDED);
         check(app.orders().myOrder(customer, order).status() == OrderStatus.PAID);
         check(app.inventory().viewInventory(admin).get(product) == 3);
+    }
+
+    private static void duplicateGatewayReferencePreservesAttempts() {
+        ScriptedGateway gateway = new ScriptedGateway();
+        StoreApplication app = new StoreApplication(CLOCK, gateway);
+        String admin = app.accounts().login("admin@demo.local", "AdminPass123");
+        String category = app.catalog().createCategory(admin, "Books");
+        String product = app.catalog().createProduct(admin,
+                new ProductDraft("Book", "Design", Money.of("20.50"), "Press", category,
+                        List.of(), 10));
+        app.accounts().register("Alice", "alice@test.local", null, "Secret123");
+        String customer = app.accounts().login("alice@test.local", "Secret123");
+        String address = app.accounts().addAddress(customer, new AddressDetails("Alice", "+989111234567",
+                "Iran", "Tehran", "Test street", "1234567890", "Home"), true);
+        String originalOrder = confirmOrder(app, customer, address, product);
+        var original = app.payments().requestPayment(customer, originalOrder);
+        String retryOrder = confirmOrder(app, customer, address, product);
+        var declined = app.payments().requestPayment(customer, retryOrder);
+        gateway.settle(declined.gatewayReference(), false);
+        var failedAttempt = app.payments().verifyGatewayResult(declined.gatewayReference());
+        check(failedAttempt.status() == PaymentStatus.FAILED);
+        check(app.inventory().viewInventory(admin).get(product) == 8);
+
+        gateway.repeatReferenceOnNextRequest(original.gatewayReference());
+        expect(DomainException.class, () -> app.payments().requestPayment(customer, retryOrder));
+        check(app.payments().paymentHistory(customer, originalOrder).equals(List.of(original)));
+        check(app.payments().paymentHistory(customer, retryOrder).equals(List.of(failedAttempt)));
+        check(app.inventory().viewInventory(admin).get(product) == 8);
+        check(app.payments().refreshMyPayment(customer, originalOrder, original.gatewayReference())
+                .equals(original));
+
+        var retry = app.payments().requestPayment(customer, retryOrder);
+        check(!retry.gatewayReference().equals(original.gatewayReference()));
+        check(retry.status() == PaymentStatus.PENDING);
+        check(app.payments().paymentHistory(customer, retryOrder).equals(List.of(failedAttempt, retry)));
+        check(app.inventory().viewInventory(admin).get(product) == 6);
+    }
+
+    private static String confirmOrder(
+            StoreApplication app, String customer, String address, String product) {
+        app.carts().addProduct(customer, product, 2);
+        String order = app.orders().beginCheckout(customer);
+        app.orders().selectShippingAddress(customer, order, address);
+        app.orders().confirmCheckout(customer, order);
+        return order;
     }
 
     private static void sortingPolicy() {
@@ -206,6 +249,11 @@ public final class DesignContractTests {
         private final Map<String, Money> amounts = new java.util.LinkedHashMap<>();
         private final Map<String, Boolean> settled = new java.util.HashMap<>();
         private boolean rejectNextRequest;
+        private String repeatedReference;
+
+        void repeatReferenceOnNextRequest(String reference) {
+            repeatedReference = reference;
+        }
 
         void rejectNextRequest() {
             rejectNextRequest = true;
@@ -218,6 +266,11 @@ public final class DesignContractTests {
             if (rejectNextRequest) {
                 rejectNextRequest = false;
                 throw new IllegalStateException("Gateway rejected request");
+            }
+            if (repeatedReference != null) {
+                String reference = repeatedReference;
+                repeatedReference = null;
+                return reference;
             }
             String reference = "scripted-" + amounts.size();
             amounts.put(reference, amount);

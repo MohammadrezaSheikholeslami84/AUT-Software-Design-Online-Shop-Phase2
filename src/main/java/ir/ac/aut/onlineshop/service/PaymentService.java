@@ -47,6 +47,9 @@ public final class PaymentService {
         String reference;
         try {
             reference = gateway.request(order.id(), order.amount());
+            if (data.findPayment(reference) != null) {
+                throw new DomainException("Gateway returned a duplicate payment reference");
+            }
         } catch (RuntimeException rejection) {
             if (reservedForRequest) {
                 inventory.release(order, InventoryChangeReason.FAILED_PAYMENT_RELEASE);
