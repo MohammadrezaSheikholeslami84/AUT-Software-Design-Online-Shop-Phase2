@@ -40,10 +40,19 @@ public final class PaymentService {
                 return project(payment);
             }
         }
-        if (!order.isStockReserved()) {
+        boolean reservedForRequest = !order.isStockReserved();
+        if (reservedForRequest) {
             inventory.reserve(order);
         }
-        String reference = gateway.request(order.id(), order.amount());
+        String reference;
+        try {
+            reference = gateway.request(order.id(), order.amount());
+        } catch (RuntimeException rejection) {
+            if (reservedForRequest) {
+                inventory.release(order, InventoryChangeReason.FAILED_PAYMENT_RELEASE);
+            }
+            throw rejection;
+        }
         PaymentAttempt payment = new PaymentAttempt(UUID.randomUUID().toString(), order.id(), reference,
                 order.amount(), clock.instant());
         data.savePayment(payment);
