@@ -6,6 +6,7 @@ import ir.ac.aut.onlineshop.service.AccountService;
 import ir.ac.aut.onlineshop.service.OrderService;
 import java.io.IOException;
 import java.util.List;
+import java.util.Locale;
 
 final class OrderMenu {
     private final AccountService accounts;
@@ -53,7 +54,7 @@ final class OrderMenu {
         String filterInput = terminal.optional(
                 "Filter status (DRAFT/PENDING_PAYMENT/PAID/CANCELLED), blank=all");
         OrderStatus filter = filterInput == null
-                ? null : OrderStatus.valueOf(filterInput.toUpperCase());
+                ? null : OrderStatus.valueOf(filterInput.toUpperCase(Locale.ROOT));
         orders.allOrders(sessionToken, filter).forEach(this::printOrderSummary);
         if (terminal.yesNo("Show order details?")) {
             System.out.println(orders.administrativeOrder(sessionToken, terminal.ask("Order ID")));
