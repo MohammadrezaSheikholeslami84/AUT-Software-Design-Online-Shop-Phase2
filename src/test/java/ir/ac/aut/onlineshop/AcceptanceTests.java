@@ -1,6 +1,6 @@
 package ir.ac.aut.onlineshop;
 
-import ir.ac.aut.onlineshop.cli.ConsoleApp;
+import ir.ac.aut.onlineshop.bootstrap.StoreApplication;
 import ir.ac.aut.onlineshop.model.Address;
 import ir.ac.aut.onlineshop.model.AddressDetails;
 import ir.ac.aut.onlineshop.model.CartLine;
@@ -20,7 +20,6 @@ import ir.ac.aut.onlineshop.model.Role;
 import ir.ac.aut.onlineshop.model.SortOption;
 import ir.ac.aut.onlineshop.model.User;
 import ir.ac.aut.onlineshop.service.SimulatedPaymentGateway;
-import ir.ac.aut.onlineshop.service.StoreApplication;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
@@ -500,7 +499,7 @@ public final class AcceptanceTests {
         try {
             System.setIn(new ByteArrayInputStream(scriptedInput.getBytes(StandardCharsets.UTF_8)));
             System.setOut(new PrintStream(captured, true, StandardCharsets.UTF_8));
-            new ConsoleApp(f.app).run();
+            f.app.newConsole().run();
         } finally {
             System.setIn(oldInput);
             System.setOut(oldOutput);
@@ -657,7 +656,7 @@ public final class AcceptanceTests {
         try {
             System.setIn(new ByteArrayInputStream(scriptedInput.getBytes(StandardCharsets.UTF_8)));
             System.setOut(new PrintStream(captured, true, StandardCharsets.UTF_8));
-            new ConsoleApp(f.app).run();
+            f.app.newConsole().run();
         } finally {
             System.setIn(oldInput);
             System.setOut(oldOutput);
@@ -880,7 +879,7 @@ public final class AcceptanceTests {
         try {
             System.setIn(new ByteArrayInputStream(input.getBytes(StandardCharsets.UTF_8)));
             System.setOut(new PrintStream(captured, true, StandardCharsets.UTF_8));
-            new ConsoleApp(app).run();
+            app.newConsole().run();
         } finally {
             System.setIn(oldInput);
             System.setOut(oldOutput);

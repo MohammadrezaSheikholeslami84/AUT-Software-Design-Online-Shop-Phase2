@@ -9,14 +9,14 @@ import java.util.Map;
 import java.util.Objects;
 
 /** Executes a registered sorting policy without knowing its implementation. */
-final class ProductSorter {
+public final class ProductSorter {
     private final Map<SortOption, Comparator<ProductView>> policies;
 
-    ProductSorter(Map<SortOption, Comparator<ProductView>> policies) {
+    public ProductSorter(Map<SortOption, Comparator<ProductView>> policies) {
         this.policies = Map.copyOf(policies);
     }
 
-    List<ProductView> sort(List<ProductView> products, SortOption option) {
+    public List<ProductView> sort(List<ProductView> products, SortOption option) {
         Objects.requireNonNull(products);
         Objects.requireNonNull(option);
         Comparator<ProductView> policy = policies.get(option);

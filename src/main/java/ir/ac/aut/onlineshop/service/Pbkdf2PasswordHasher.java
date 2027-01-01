@@ -8,7 +8,7 @@ import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.PBEKeySpec;
 
 /** Passwords are salted and PBKDF2-hashed; no plaintext password is stored. */
-final class Pbkdf2PasswordHasher implements PasswordHasher {
+public final class Pbkdf2PasswordHasher implements PasswordHasher {
     private static final int ITERATIONS = 150_000;
     private static final int SALT_BYTES = 16;
     private static final int HASH_BITS = 256;

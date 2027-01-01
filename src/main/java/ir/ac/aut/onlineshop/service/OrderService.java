@@ -12,10 +12,13 @@ import ir.ac.aut.onlineshop.model.PaymentStatus;
 import ir.ac.aut.onlineshop.model.Product;
 import ir.ac.aut.onlineshop.model.ShoppingCart;
 import ir.ac.aut.onlineshop.model.User;
+import ir.ac.aut.onlineshop.repository.OrderRepository;
+import ir.ac.aut.onlineshop.repository.PaymentRepository;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 /**
@@ -23,30 +26,38 @@ import java.util.UUID;
  * An unpaid order can be cancelled, which returns its reserved stock.
  */
 public final class OrderService {
-    private final OrderData data;
+    private final OrderRepository orders;
+    private final PaymentRepository payments;
     private final Clock clock;
     private final AccessControl access;
     private final CartService carts;
     private final InventoryService inventory;
     private final CatalogService catalog;
 
-    OrderService(OrderData data, Clock clock, AccessControl access, CartService carts,
-                 InventoryService inventory, CatalogService catalog) {
-        this.data = data;
-        this.clock = clock;
-        this.access = access;
-        this.carts = carts;
-        this.inventory = inventory;
-        this.catalog = catalog;
+    public OrderService(OrderRepository orders, PaymentRepository payments, Clock clock,
+                        AccessControl access, CartService carts, InventoryService inventory,
+                        CatalogService catalog) {
+        this.orders = Objects.requireNonNull(orders, "orders");
+        this.payments = Objects.requireNonNull(payments, "payments");
+        this.clock = Objects.requireNonNull(clock, "clock");
+        this.access = Objects.requireNonNull(access, "access");
+        this.carts = Objects.requireNonNull(carts, "carts");
+        this.inventory = Objects.requireNonNull(inventory, "inventory");
+        this.catalog = Objects.requireNonNull(catalog, "catalog");
     }
 
     /**
-     * REQUIRES: nonempty cart whose products are available in the requested quantities.
+     * REQUIRES: a customer with at least one delivery address and a nonempty cart whose
+     *           products are available in the requested quantities.
      * MODIFIES: order store; cart price snapshots.
      * EFFECTS: refreshes every cart line to the product's current price, then creates a
      *          DRAFT order whose amount is calculated from those current prices.
      */
     public String beginCheckout(String sessionToken) {
+        User customer = access.requireCustomer(sessionToken);
+        if (customer.addresses().isEmpty()) {
+            throw new DomainException("Add a delivery address before checkout");
+        }
         ShoppingCart cart = carts.ownCart(sessionToken);
         if (cart.isEmpty()) {
             throw new DomainException("Cannot check out with an empty cart");
@@ -61,9 +72,10 @@ public final class OrderService {
         }
         // Validate everything first, then refresh, so a failed checkout leaves the cart as-is.
         products.forEach(cart::refreshProduct);
+        carts.save(cart);
         List<OrderLine> items = cart.lines().stream().map(OrderLine::fromCartLine).toList();
         Order order = new Order(UUID.randomUUID().toString(), cart.ownerId(), items, clock.instant());
-        data.saveOrder(order);
+        orders.save(order);
         return order.id();
     }
 
@@ -72,6 +84,7 @@ public final class OrderService {
         User owner = access.requireCustomer(sessionToken);
         AddressDetails address = owner.requireAddress(addressId).details();
         order.chooseAddress(address);
+        orders.save(order);
     }
 
     /** REQUIRES: same cart and sufficient current stock. MODIFIES: stock, cart, order. */
@@ -93,7 +106,9 @@ public final class OrderService {
         }
         inventory.reserve(order);
         order.markAwaitingPayment();
+        orders.save(order);
         cart.clear();
+        carts.save(cart);
         return project(order);
     }
 
@@ -122,15 +137,13 @@ public final class OrderService {
                 && order.status() != OrderStatus.PENDING_PAYMENT) {
             throw new DomainException("Only an unpaid, active order can be cancelled");
         }
-        boolean paymentInProgress = data.listPayments().stream()
-                .anyMatch(payment -> payment.orderId().equals(order.id())
-                        && payment.status() == PaymentStatus.PENDING);
-        if (paymentInProgress) {
+        if (!payments.findByOrderIdAndStatus(order.id(), PaymentStatus.PENDING).isEmpty()) {
             throw new DomainException(
                     "A payment is still being processed; refresh its result before cancelling");
         }
         inventory.release(order, InventoryChangeReason.ORDER_CANCELLATION_RELEASE);
         order.cancel();
+        orders.save(order);
     }
 
     public OrderView myOrder(String sessionToken, String orderId) {
@@ -139,15 +152,13 @@ public final class OrderService {
 
     public List<OrderView> myOrders(String sessionToken) {
         String userId = access.requireCustomer(sessionToken).id();
-        return data.listOrders().stream().filter(order -> order.customerId().equals(userId))
-                .map(this::project).toList();
+        return orders.findByCustomerId(userId).stream().map(this::project).toList();
     }
 
     public List<OrderView> allOrders(String administratorToken, OrderStatus filter) {
         access.requireAdministrator(administratorToken);
-        return data.listOrders().stream()
-                .filter(order -> filter == null || order.status() == filter)
-                .map(this::project).toList();
+        List<Order> found = filter == null ? orders.findAll() : orders.findByStatus(filter);
+        return found.stream().map(this::project).toList();
     }
 
     public OrderView administrativeOrder(String administratorToken, String orderId) {
@@ -162,11 +173,13 @@ public final class OrderService {
     }
 
     Order requireOrder(String orderId) {
-        Order order = data.findOrder(orderId);
-        if (order == null) {
-            throw new DomainException("Order not found");
-        }
-        return order;
+        return orders.findById(orderId)
+                .orElseThrow(() -> new DomainException("Order not found"));
+    }
+
+    /** Saves an order whose state the payment use case changed. */
+    void save(Order order) {
+        orders.save(order);
     }
 
     OrderView project(Order order) {
