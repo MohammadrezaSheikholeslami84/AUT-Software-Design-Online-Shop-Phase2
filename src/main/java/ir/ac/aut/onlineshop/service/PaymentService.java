@@ -7,26 +7,29 @@ import ir.ac.aut.onlineshop.model.Order;
 import ir.ac.aut.onlineshop.model.OrderStatus;
 import ir.ac.aut.onlineshop.model.PaymentAttempt;
 import ir.ac.aut.onlineshop.model.PaymentStatus;
+import ir.ac.aut.onlineshop.repository.PaymentRepository;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 
 /** Gateway verification, exact amount matching and idempotent confirmation. */
 public final class PaymentService {
-    private final PaymentData data;
+    private final PaymentRepository payments;
     private final Clock clock;
     private final OrderService orders;
     private final InventoryService inventory;
     private final PaymentGateway gateway;
 
-    PaymentService(PaymentData data, Clock clock, OrderService orders,
+    PaymentService(PaymentRepository payments, Clock clock, OrderService orders,
                    InventoryService inventory, PaymentGateway gateway) {
-        this.data = data;
-        this.clock = clock;
-        this.orders = orders;
-        this.inventory = inventory;
-        this.gateway = gateway;
+        this.payments = Objects.requireNonNull(payments, "payments");
+        this.clock = Objects.requireNonNull(clock, "clock");
+        this.orders = Objects.requireNonNull(orders, "orders");
+        this.inventory = Objects.requireNonNull(inventory, "inventory");
+        this.gateway = Objects.requireNonNull(gateway, "gateway");
     }
 
     /** REQUIRES: owned pending order; EFFECTS: request to gateway for server-calculated amount. */
@@ -35,10 +38,10 @@ public final class PaymentService {
         if (order.status() != OrderStatus.PENDING_PAYMENT) {
             throw new DomainException("Only an unpaid confirmed order can be paid");
         }
-        for (PaymentAttempt payment : data.listPayments()) {
-            if (payment.orderId().equals(orderId) && payment.status() == PaymentStatus.PENDING) {
-                return project(payment);
-            }
+        Optional<PaymentAttempt> pending = payments
+                .findByOrderIdAndStatus(orderId, PaymentStatus.PENDING).stream().findFirst();
+        if (pending.isPresent()) {
+            return project(pending.get());
         }
         boolean reservedForRequest = !order.isStockReserved();
         if (reservedForRequest) {
@@ -47,7 +50,7 @@ public final class PaymentService {
         String reference;
         try {
             reference = gateway.request(order.id(), order.amount());
-            if (data.findPayment(reference) != null) {
+            if (payments.findByGatewayReference(reference).isPresent()) {
                 throw new DomainException("Gateway returned a duplicate payment reference");
             }
         } catch (RuntimeException rejection) {
@@ -58,7 +61,7 @@ public final class PaymentService {
         }
         PaymentAttempt payment = new PaymentAttempt(UUID.randomUUID().toString(), order.id(), reference,
                 order.amount(), clock.instant());
-        data.savePayment(payment);
+        payments.save(payment);
         return project(payment);
     }
 
@@ -67,10 +70,8 @@ public final class PaymentService {
      * Repeated confirmation is idempotent. Failed verification releases stock.
      */
     public PaymentView verifyGatewayResult(String gatewayReference) {
-        PaymentAttempt payment = data.findPayment(gatewayReference);
-        if (payment == null) {
-            throw new DomainException("Unknown payment attempt");
-        }
+        PaymentAttempt payment = payments.findByGatewayReference(gatewayReference)
+                .orElseThrow(() -> new DomainException("Unknown payment attempt"));
         if (payment.status() != PaymentStatus.PENDING) {
             return project(payment);
         }
@@ -91,10 +92,13 @@ public final class PaymentService {
             // leave the attempt PENDING instead of recording a partial transition.
             inventory.release(order, InventoryChangeReason.FAILED_PAYMENT_RELEASE);
             payment.finish(PaymentStatus.FAILED);
+            payments.save(payment);
             return project(payment);
         }
         order.markPaid();
+        orders.save(order);
         payment.finish(PaymentStatus.SUCCEEDED);
+        payments.save(payment);
         return project(payment);
     }
 
@@ -102,8 +106,9 @@ public final class PaymentService {
     public PaymentView refreshMyPayment(
             String sessionToken, String orderId, String gatewayReference) {
         orders.ownOrder(sessionToken, orderId);
-        PaymentAttempt attempt = data.findPayment(gatewayReference);
-        if (attempt == null || !attempt.orderId().equals(orderId)) {
+        boolean belongsToOrder = payments.findByGatewayReference(gatewayReference)
+                .filter(attempt -> attempt.orderId().equals(orderId)).isPresent();
+        if (!belongsToOrder) {
             throw new DomainException("Payment reference does not belong to this order");
         }
         return verifyGatewayResult(gatewayReference);
@@ -111,8 +116,7 @@ public final class PaymentService {
 
     public List<PaymentView> paymentHistory(String sessionToken, String orderId) {
         orders.ownOrder(sessionToken, orderId);
-        return data.listPayments().stream().filter(p -> p.orderId().equals(orderId))
-                .map(this::project).toList();
+        return payments.findByOrderId(orderId).stream().map(this::project).toList();
     }
 
     private PaymentView project(PaymentAttempt payment) {

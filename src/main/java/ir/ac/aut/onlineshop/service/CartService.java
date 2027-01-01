@@ -66,6 +66,11 @@ public final class CartService {
                 .orElseThrow(() -> new DomainException("Cart not found"));
     }
 
+    /** Saves a cart that checkout refreshed or emptied. */
+    void save(ShoppingCart cart) {
+        carts.save(cart);
+    }
+
     /** Immutable, non-sensitive cart representation; no price may be supplied by CLI. */
     public record CartView(String ownerId, List<CartLine> items, Money total) {
         public CartView {

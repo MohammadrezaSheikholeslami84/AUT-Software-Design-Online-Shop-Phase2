@@ -5,6 +5,7 @@ import ir.ac.aut.onlineshop.repository.CartRepository;
 import ir.ac.aut.onlineshop.repository.CategoryRepository;
 import ir.ac.aut.onlineshop.repository.InventoryChangeRepository;
 import ir.ac.aut.onlineshop.repository.OrderRepository;
+import ir.ac.aut.onlineshop.repository.PaymentRepository;
 import ir.ac.aut.onlineshop.repository.ProductRepository;
 import ir.ac.aut.onlineshop.repository.RatingRepository;
 import ir.ac.aut.onlineshop.repository.RecoveryChallengeRepository;
@@ -15,6 +16,7 @@ import ir.ac.aut.onlineshop.repository.memory.InMemoryCartRepository;
 import ir.ac.aut.onlineshop.repository.memory.InMemoryCategoryRepository;
 import ir.ac.aut.onlineshop.repository.memory.InMemoryInventoryChangeRepository;
 import ir.ac.aut.onlineshop.repository.memory.InMemoryOrderRepository;
+import ir.ac.aut.onlineshop.repository.memory.InMemoryPaymentRepository;
 import ir.ac.aut.onlineshop.repository.memory.InMemoryProductRepository;
 import ir.ac.aut.onlineshop.repository.memory.InMemoryRatingRepository;
 import ir.ac.aut.onlineshop.repository.memory.InMemoryRecoveryChallengeRepository;
@@ -60,7 +62,7 @@ public final class StoreApplication {
         ReviewRepository reviewRepository = new InMemoryReviewRepository();
         RatingRepository ratingRepository = new InMemoryRatingRepository();
         InventoryChangeRepository inventoryRepository = new InMemoryInventoryChangeRepository();
-        InMemoryStore store = new InMemoryStore(orderRepository);
+        PaymentRepository paymentRepository = new InMemoryPaymentRepository();
         AccessControl access = new AccessControl(userRepository, sessionRepository);
         PasswordHasher hasher = new Pbkdf2PasswordHasher();
         RecoveryService recovery = new RecoveryService(userRepository, sessionRepository,
@@ -80,8 +82,9 @@ public final class StoreApplication {
         carts = new CartService(cartRepository, access, catalog);
         inventory = new InventoryService(productRepository, orderRepository, inventoryRepository,
                 clock, access, catalog);
-        orders = new OrderService(store, clock, access, carts, inventory, catalog);
-        payments = new PaymentService(store, clock, orders, inventory, gateway);
+        orders = new OrderService(orderRepository, paymentRepository, clock, access, carts,
+                inventory, catalog);
+        payments = new PaymentService(paymentRepository, clock, orders, inventory, gateway);
         reviews = new ReviewService(reviewRepository, ratingRepository, orderRepository, clock,
                 access, catalog);
     }
