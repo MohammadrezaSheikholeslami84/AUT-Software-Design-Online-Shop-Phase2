@@ -1,6 +1,7 @@
 package ir.ac.aut.onlineshop.service;
 
 import ir.ac.aut.onlineshop.model.DomainException;
+import ir.ac.aut.onlineshop.model.RecoveryChallenge;
 import ir.ac.aut.onlineshop.model.Session;
 import ir.ac.aut.onlineshop.model.User;
 import java.security.SecureRandom;
