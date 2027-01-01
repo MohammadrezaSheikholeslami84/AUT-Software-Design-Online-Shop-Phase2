@@ -1,4 +1,4 @@
-package ir.ac.aut.onlineshop.cli;
+package ir.ac.aut.onlineshop.controller;
 
 import ir.ac.aut.onlineshop.model.Money;
 import ir.ac.aut.onlineshop.model.ProductDraft;
@@ -12,12 +12,12 @@ import java.util.List;
 final class AdminMenu {
     private final CatalogService catalog;
     private final InventoryService inventory;
-    private final CatalogMenu catalogMenu;
-    private final OrderMenu orders;
-    private final AccountMenu account;
+    private final CatalogController catalogMenu;
+    private final OrderController orders;
+    private final AccountController account;
     private final Terminal terminal;
 
-    AdminMenu(CatalogService catalog, InventoryService inventory, CatalogMenu catalogMenu, OrderMenu orders, AccountMenu account,
+    AdminMenu(CatalogService catalog, InventoryService inventory, CatalogController catalogMenu, OrderController orders, AccountController account,
               Terminal terminal) {
         this.catalog = catalog;
         this.inventory = inventory;

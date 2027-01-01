@@ -1,4 +1,4 @@
-package ir.ac.aut.onlineshop.cli;
+package ir.ac.aut.onlineshop.controller;
 
 import ir.ac.aut.onlineshop.bootstrap.StoreApplication;
 import ir.ac.aut.onlineshop.model.DomainException;
@@ -7,18 +7,18 @@ import java.io.IOException;
 
 /** Wires the terminal menus and dispatches according to the current session. */
 public final class ConsoleApp {
-    private final AccountMenu account;
+    private final AccountController account;
     private final GuestMenu guest;
     private final CustomerMenu customer;
     private final AdminMenu admin;
 
     public ConsoleApp(StoreApplication app) {
         Terminal terminal = new Terminal();
-        account = new AccountMenu(app.accounts(), terminal);
-        CatalogMenu catalog = new CatalogMenu(app.catalog(), app.reviews(), terminal);
-        CartMenu cart = new CartMenu(app.carts(), terminal);
-        OrderMenu orders = new OrderMenu(app.accounts(), app.orders(), cart, terminal);
-        PaymentMenu payments = new PaymentMenu(app.payments(), app.sandboxGateway(), terminal);
+        account = new AccountController(app.accounts(), terminal);
+        CatalogController catalog = new CatalogController(app.catalog(), app.reviews(), terminal);
+        CartController cart = new CartController(app.carts(), terminal);
+        OrderController orders = new OrderController(app.accounts(), app.orders(), cart, terminal);
+        PaymentController payments = new PaymentController(app.payments(), app.sandboxGateway(), terminal);
         guest = new GuestMenu(account, catalog, terminal);
         customer = new CustomerMenu(account, catalog, cart, orders, payments, terminal);
         admin = new AdminMenu(app.catalog(), app.inventory(), catalog, orders, account, terminal);

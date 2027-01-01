@@ -1,4 +1,4 @@
-package ir.ac.aut.onlineshop.cli;
+package ir.ac.aut.onlineshop.controller;
 
 import ir.ac.aut.onlineshop.model.Address;
 import ir.ac.aut.onlineshop.model.OrderStatus;
@@ -8,21 +8,23 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Locale;
 
-final class OrderMenu {
+/** US20-US22, US26-US27 and US36: checkout, order history and order administration. */
+final class OrderController {
     private final AccountService accounts;
     private final OrderService orders;
-    private final CartMenu cartMenu;
+    private final CartController cart;
     private final Terminal terminal;
 
-    OrderMenu(AccountService accounts, OrderService orders, CartMenu cartMenu, Terminal terminal) {
+    OrderController(AccountService accounts, OrderService orders, CartController cart,
+                    Terminal terminal) {
         this.accounts = accounts;
         this.orders = orders;
-        this.cartMenu = cartMenu;
+        this.cart = cart;
         this.terminal = terminal;
     }
 
     void checkout(String sessionToken) throws IOException {
-        cartMenu.printCart(sessionToken);
+        cart.printCart(sessionToken);
         List<Address> addresses = accounts.addresses(sessionToken);
         if (addresses.isEmpty()) {
             System.out.println("Add a delivery address before checkout");

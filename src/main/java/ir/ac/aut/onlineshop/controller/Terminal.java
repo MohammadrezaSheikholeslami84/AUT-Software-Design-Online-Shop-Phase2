@@ -1,4 +1,4 @@
-package ir.ac.aut.onlineshop.cli;
+package ir.ac.aut.onlineshop.controller;
 
 import ir.ac.aut.onlineshop.model.Money;
 import java.io.BufferedReader;

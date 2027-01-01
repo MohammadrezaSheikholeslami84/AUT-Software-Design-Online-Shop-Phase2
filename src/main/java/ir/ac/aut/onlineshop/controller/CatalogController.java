@@ -1,4 +1,4 @@
-package ir.ac.aut.onlineshop.cli;
+package ir.ac.aut.onlineshop.controller;
 
 import ir.ac.aut.onlineshop.model.ProductFilter;
 import ir.ac.aut.onlineshop.model.SortOption;
@@ -9,12 +9,13 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 
-final class CatalogMenu {
+/** US08-US14 and US30-US35: browsing, reviews and the administrator's catalog actions. */
+final class CatalogController {
     private final CatalogService catalog;
     private final ReviewService reviews;
     private final Terminal terminal;
 
-    CatalogMenu(CatalogService catalog, ReviewService reviews, Terminal terminal) {
+    CatalogController(CatalogService catalog, ReviewService reviews, Terminal terminal) {
         this.catalog = catalog;
         this.reviews = reviews;
         this.terminal = terminal;

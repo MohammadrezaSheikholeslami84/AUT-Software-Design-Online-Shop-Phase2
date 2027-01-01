@@ -1,7 +1,7 @@
 package ir.ac.aut.onlineshop;
 
 import ir.ac.aut.onlineshop.bootstrap.StoreApplication;
-import ir.ac.aut.onlineshop.cli.ConsoleApp;
+import ir.ac.aut.onlineshop.controller.ConsoleApp;
 import ir.ac.aut.onlineshop.model.Money;
 import ir.ac.aut.onlineshop.model.ProductDraft;
 import java.util.List;

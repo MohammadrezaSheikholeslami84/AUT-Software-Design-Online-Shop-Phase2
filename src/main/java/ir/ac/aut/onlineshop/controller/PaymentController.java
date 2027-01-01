@@ -1,17 +1,18 @@
-package ir.ac.aut.onlineshop.cli;
+package ir.ac.aut.onlineshop.controller;
 
 import ir.ac.aut.onlineshop.service.PaymentService;
 import ir.ac.aut.onlineshop.service.SimulatedPaymentGateway;
 import java.io.IOException;
 import java.util.Optional;
 
-final class PaymentMenu {
+/** US23-US25: payment requests, sandbox settlement and payment history. */
+final class PaymentController {
     private final PaymentService payments;
     private final Optional<SimulatedPaymentGateway> sandboxGateway;
     private final Terminal terminal;
 
-    PaymentMenu(PaymentService payments, Optional<SimulatedPaymentGateway> sandboxGateway,
-                Terminal terminal) {
+    PaymentController(PaymentService payments, Optional<SimulatedPaymentGateway> sandboxGateway,
+                      Terminal terminal) {
         this.payments = payments;
         this.sandboxGateway = sandboxGateway;
         this.terminal = terminal;

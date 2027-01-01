@@ -1,17 +1,18 @@
-package ir.ac.aut.onlineshop.cli;
+package ir.ac.aut.onlineshop.controller;
 
 import java.io.IOException;
 
+/** Navigation for signed-in customers; each action is handled by its controller. */
 final class CustomerMenu {
-    private final AccountMenu account;
-    private final CatalogMenu catalog;
-    private final CartMenu cart;
-    private final OrderMenu orders;
-    private final PaymentMenu payments;
+    private final AccountController account;
+    private final CatalogController catalog;
+    private final CartController cart;
+    private final OrderController orders;
+    private final PaymentController payments;
     private final Terminal terminal;
 
-    CustomerMenu(AccountMenu account, CatalogMenu catalog, CartMenu cart,
-                 OrderMenu orders, PaymentMenu payments, Terminal terminal) {
+    CustomerMenu(AccountController account, CatalogController catalog, CartController cart,
+                 OrderController orders, PaymentController payments, Terminal terminal) {
         this.account = account;
         this.catalog = catalog;
         this.cart = cart;
