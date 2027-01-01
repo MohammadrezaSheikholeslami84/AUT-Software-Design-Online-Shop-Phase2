@@ -47,12 +47,17 @@ public final class OrderService {
     }
 
     /**
-     * REQUIRES: nonempty cart whose products are available in the requested quantities.
+     * REQUIRES: a customer with at least one delivery address and a nonempty cart whose
+     *           products are available in the requested quantities.
      * MODIFIES: order store; cart price snapshots.
      * EFFECTS: refreshes every cart line to the product's current price, then creates a
      *          DRAFT order whose amount is calculated from those current prices.
      */
     public String beginCheckout(String sessionToken) {
+        User customer = access.requireCustomer(sessionToken);
+        if (customer.addresses().isEmpty()) {
+            throw new DomainException("Add a delivery address before checkout");
+        }
         ShoppingCart cart = carts.ownCart(sessionToken);
         if (cart.isEmpty()) {
             throw new DomainException("Cannot check out with an empty cart");

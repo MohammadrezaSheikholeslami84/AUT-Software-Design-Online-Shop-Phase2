@@ -1,11 +1,9 @@
 package ir.ac.aut.onlineshop.controller;
 
-import ir.ac.aut.onlineshop.model.Address;
 import ir.ac.aut.onlineshop.model.OrderStatus;
 import ir.ac.aut.onlineshop.service.AccountService;
 import ir.ac.aut.onlineshop.service.OrderService;
 import java.io.IOException;
-import java.util.List;
 import java.util.Locale;
 
 /** US20-US22, US26-US27 and US36: checkout, order history and order administration. */
@@ -25,14 +23,10 @@ final class OrderController {
 
     void checkout(String sessionToken) throws IOException {
         cart.printCart(sessionToken);
-        List<Address> addresses = accounts.addresses(sessionToken);
-        if (addresses.isEmpty()) {
-            System.out.println("Add a delivery address before checkout");
-            return;
-        }
-        addresses.forEach(address -> System.out.println(
-                address.id() + " | " + address.details().label()));
+        // OrderService decides whether checkout may start (address, cart, stock).
         String draftId = orders.beginCheckout(sessionToken);
+        accounts.addresses(sessionToken).forEach(address -> System.out.println(
+                address.id() + " | " + address.details().label()));
         orders.selectShippingAddress(sessionToken, draftId, terminal.ask("Address ID"));
         OrderService.OrderView preview = orders.myOrder(sessionToken, draftId);
         System.out.println("Order draft: " + preview.id()
