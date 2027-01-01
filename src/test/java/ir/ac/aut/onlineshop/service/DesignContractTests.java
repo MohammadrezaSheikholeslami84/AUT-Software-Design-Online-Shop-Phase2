@@ -7,10 +7,7 @@ import ir.ac.aut.onlineshop.model.Money;
 import ir.ac.aut.onlineshop.model.OrderStatus;
 import ir.ac.aut.onlineshop.model.PaymentStatus;
 import ir.ac.aut.onlineshop.model.ProductDraft;
-import ir.ac.aut.onlineshop.model.Role;
-import ir.ac.aut.onlineshop.model.Session;
 import ir.ac.aut.onlineshop.model.SortOption;
-import ir.ac.aut.onlineshop.model.User;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
@@ -18,7 +15,11 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 
-/** Executable contract checks for the phase-two design, separate from regression tests. */
+/**
+ * Executable contract checks kept from the phase-two design: gateway substitution,
+ * payment rollback, sorting policies and password hashing. Repository contracts are
+ * checked in {@code repository.memory.RepositoryContractTests}.
+ */
 public final class DesignContractTests {
     private static int checks;
     private static final Clock CLOCK = Clock.fixed(Instant.parse("2026-10-24T12:00:00Z"),
@@ -28,42 +29,13 @@ public final class DesignContractTests {
     }
 
     public static void main(String[] args) {
-        repositoryContract();
         gatewaySubstitution();
         rejectedPaymentRequestRestoresStock();
         duplicateGatewayReferencePreservesAttempts();
         gatewayApprovalRequiresVerifiedAmount();
         sortingPolicy();
         passwordContract();
-        System.out.println("PASS: 7 design scenarios; " + checks + " checks");
-    }
-
-    private static void repositoryContract() {
-        InMemoryStore adapter = new InMemoryStore();
-        AccountData writer = adapter;
-        AccessControlData reader = adapter;
-        User user = new User("u1", "Alice", "alice@test.local", null, "digest",
-                Role.CUSTOMER, CLOCK.instant());
-        check(reader.findUser("absent") == null);
-        writer.saveUser(user);
-        check(reader.findUser("u1") == user);
-        check(writer.listUsers().size() == 1);
-        List<User> snapshot = writer.listUsers();
-        User another = new User("u2", "Bob", "bob@test.local", null, "digest",
-                Role.CUSTOMER, CLOCK.instant());
-        writer.saveUser(another);
-        check(snapshot.size() == 1);
-        check(writer.listUsers().size() == 2);
-        expect(UnsupportedOperationException.class, () -> snapshot.add(another));
-        writer.saveUser(user);
-        check(writer.listUsers().size() == 2);
-        user.deactivate();
-        check(!reader.findUser("u1").isActive());
-        Session session = new Session("s1", "u2", CLOCK.instant());
-        writer.saveSession(session);
-        check(reader.findSession("s1") == session);
-        session.invalidate();
-        check(!reader.findSession("s1").isActive());
+        System.out.println("PASS: 6 design scenarios; " + checks + " checks");
     }
 
     private static void gatewaySubstitution() {

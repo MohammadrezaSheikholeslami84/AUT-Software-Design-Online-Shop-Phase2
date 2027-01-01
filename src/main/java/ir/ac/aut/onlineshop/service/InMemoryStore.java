@@ -6,39 +6,34 @@ import ir.ac.aut.onlineshop.model.Order;
 import ir.ac.aut.onlineshop.model.PaymentAttempt;
 import ir.ac.aut.onlineshop.model.Product;
 import ir.ac.aut.onlineshop.model.Rating;
-import ir.ac.aut.onlineshop.model.RecoveryChallenge;
 import ir.ac.aut.onlineshop.model.Review;
-import ir.ac.aut.onlineshop.model.Session;
 import ir.ac.aut.onlineshop.model.ShoppingCart;
-import ir.ac.aut.onlineshop.model.User;
+import ir.ac.aut.onlineshop.repository.CartRepository;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
 /** Package-private in-memory implementation detail, NOT an independent architectural layer. */
-final class InMemoryStore implements AccessControlData, AccountData, RecoveryData, CartData,
-        CatalogData, InventoryData, OrderData, PaymentData, ReviewData {
-    private final Map<String, User> users = new LinkedHashMap<>();
-    private final Map<String, Session> sessions = new LinkedHashMap<>();
+final class InMemoryStore implements CartData, CatalogData, InventoryData, OrderData, PaymentData,
+        ReviewData {
     private final Map<String, Category> categories = new LinkedHashMap<>();
     private final Map<String, Product> products = new LinkedHashMap<>();
-    private final Map<String, ShoppingCart> carts = new LinkedHashMap<>();
     private final Map<String, Order> orders = new LinkedHashMap<>();
     private final Map<String, PaymentAttempt> payments = new LinkedHashMap<>();
     private final Map<String, Review> reviews = new LinkedHashMap<>();
     private final Map<String, Rating> ratings = new LinkedHashMap<>();
     private final List<InventoryChange> changes = new ArrayList<>();
-    private final Map<String, RecoveryChallenge> recoveryChallenges = new LinkedHashMap<>();
+    private final CartRepository carts;
 
-    @Override
-    public ShoppingCart findCart(String key) {
-        return carts.get(key);
+    /** Carts are already kept by the shared CartRepository that AccountService writes. */
+    InMemoryStore(CartRepository carts) {
+        this.carts = carts;
     }
 
     @Override
-    public void saveCart(ShoppingCart value) {
-        carts.put(value.ownerId(), value);
+    public ShoppingCart findCart(String key) {
+        return carts.findByOwnerId(key).orElse(null);
     }
 
     @Override
@@ -122,21 +117,6 @@ final class InMemoryStore implements AccessControlData, AccountData, RecoveryDat
     }
 
     @Override
-    public RecoveryChallenge findChallenge(String key) {
-        return recoveryChallenges.get(key);
-    }
-
-    @Override
-    public void saveChallenge(RecoveryChallenge value) {
-        recoveryChallenges.put(value.token(), value);
-    }
-
-    @Override
-    public void removeChallengesForUser(String userId) {
-        recoveryChallenges.values().removeIf(challenge -> challenge.userId().equals(userId));
-    }
-
-    @Override
     public void saveReview(Review value) {
         reviews.put(value.id(), value);
     }
@@ -144,35 +124,5 @@ final class InMemoryStore implements AccessControlData, AccountData, RecoveryDat
     @Override
     public List<Review> listReviews() {
         return List.copyOf(reviews.values());
-    }
-
-    @Override
-    public Session findSession(String key) {
-        return sessions.get(key);
-    }
-
-    @Override
-    public void saveSession(Session value) {
-        sessions.put(value.token(), value);
-    }
-
-    @Override
-    public List<Session> listSessions() {
-        return List.copyOf(sessions.values());
-    }
-
-    @Override
-    public User findUser(String key) {
-        return users.get(key);
-    }
-
-    @Override
-    public void saveUser(User value) {
-        users.put(value.id(), value);
-    }
-
-    @Override
-    public List<User> listUsers() {
-        return List.copyOf(users.values());
     }
 }

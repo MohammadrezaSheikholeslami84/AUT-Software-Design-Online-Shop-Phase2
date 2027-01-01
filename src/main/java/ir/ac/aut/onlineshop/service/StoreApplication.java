@@ -1,6 +1,14 @@
 package ir.ac.aut.onlineshop.service;
 
 import ir.ac.aut.onlineshop.model.SortOption;
+import ir.ac.aut.onlineshop.repository.CartRepository;
+import ir.ac.aut.onlineshop.repository.RecoveryChallengeRepository;
+import ir.ac.aut.onlineshop.repository.SessionRepository;
+import ir.ac.aut.onlineshop.repository.UserRepository;
+import ir.ac.aut.onlineshop.repository.memory.InMemoryCartRepository;
+import ir.ac.aut.onlineshop.repository.memory.InMemoryRecoveryChallengeRepository;
+import ir.ac.aut.onlineshop.repository.memory.InMemorySessionRepository;
+import ir.ac.aut.onlineshop.repository.memory.InMemoryUserRepository;
 import ir.ac.aut.onlineshop.service.CatalogService.ProductView;
 import java.time.Clock;
 import java.util.Comparator;
@@ -30,11 +38,17 @@ public final class StoreApplication {
     public StoreApplication(Clock clock, PaymentGateway gateway) {
         Objects.requireNonNull(clock, "clock");
         this.gateway = Objects.requireNonNull(gateway, "gateway");
-        InMemoryStore store = new InMemoryStore();
-        AccessControl access = new AccessControl(store);
+        UserRepository userRepository = new InMemoryUserRepository();
+        SessionRepository sessionRepository = new InMemorySessionRepository();
+        RecoveryChallengeRepository challengeRepository = new InMemoryRecoveryChallengeRepository();
+        CartRepository cartRepository = new InMemoryCartRepository();
+        InMemoryStore store = new InMemoryStore(cartRepository);
+        AccessControl access = new AccessControl(userRepository, sessionRepository);
         PasswordHasher hasher = new Pbkdf2PasswordHasher();
-        RecoveryService recovery = new RecoveryService(store, clock, access, hasher);
-        accounts = new AccountService(store, clock, access, hasher, recovery);
+        RecoveryService recovery = new RecoveryService(userRepository, sessionRepository,
+                challengeRepository, clock, access, hasher);
+        accounts = new AccountService(userRepository, sessionRepository, cartRepository,
+                clock, access, hasher, recovery);
         // The sandbox administrator is seeded only during initial composition.
         accounts.bootstrapAdministrator("Demo Administrator", "admin@demo.local", "AdminPass123");
         ProductSorter sorter = new ProductSorter(Map.of(

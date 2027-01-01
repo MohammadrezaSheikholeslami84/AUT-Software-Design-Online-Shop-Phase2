@@ -4,25 +4,30 @@ import ir.ac.aut.onlineshop.model.DomainException;
 import ir.ac.aut.onlineshop.model.Role;
 import ir.ac.aut.onlineshop.model.Session;
 import ir.ac.aut.onlineshop.model.User;
+import ir.ac.aut.onlineshop.repository.SessionRepository;
+import ir.ac.aut.onlineshop.repository.UserRepository;
+import java.util.Objects;
 
-/** Reusable authorization guard; services never trust an arbitrary user ID from CLI. */
+/**
+ * Shared authorization rules used by every service. A session token, never a user ID sent
+ * by the controller, identifies the caller.
+ */
 final class AccessControl {
-    private final AccessControlData data;
+    private final UserRepository users;
+    private final SessionRepository sessions;
 
-    AccessControl(AccessControlData data) {
-        this.data = data;
+    AccessControl(UserRepository users, SessionRepository sessions) {
+        this.users = Objects.requireNonNull(users, "users");
+        this.sessions = Objects.requireNonNull(sessions, "sessions");
     }
 
     User requireAuthenticated(String sessionToken) {
-        Session session = data.findSession(sessionToken);
-        if (session == null || !session.isActive()) {
-            throw new DomainException("Login required");
-        }
-        User user = data.findUser(session.userId());
-        if (user == null || !user.isActive()) {
-            throw new DomainException("Account is inactive or unavailable");
-        }
-        return user;
+        Session session = sessions.findByToken(sessionToken)
+                .filter(Session::isActive)
+                .orElseThrow(() -> new DomainException("Login required"));
+        return users.findById(session.userId())
+                .filter(User::isActive)
+                .orElseThrow(() -> new DomainException("Account is inactive or unavailable"));
     }
 
     User requireCustomer(String sessionToken) {
