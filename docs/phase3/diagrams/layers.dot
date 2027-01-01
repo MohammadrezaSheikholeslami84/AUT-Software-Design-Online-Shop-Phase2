@@ -1,0 +1,21 @@
+digraph layers {
+graph [fontname="Helvetica", fontsize=11, bgcolor="white"];
+node [fontname="Helvetica", fontsize=10, shape=box, style="rounded,filled", fillcolor="#eef4f9", color="#315775"];
+edge [fontname="Helvetica", fontsize=9, color="#315775"];
+rankdir=TB; nodesep=0.5; ranksep=0.55;
+bootstrap [label="«composition root»\nbootstrap\nStoreApplication, Main", fillcolor="#f3ead9"];
+controller [label="Controller layer — controller\nConsoleApp, GuestMenu, CustomerMenu, AdminMenu\nAccount-, Catalog-, Cart-, Order-, Payment-, InventoryController\nTerminal (input form checks)"];
+service [label="Service layer — service\nAccountService, RecoveryService, AccessControl, CatalogService,\nCartService, OrderService, InventoryService, PaymentService, ReviewService\nPaymentGateway, PasswordHasher (ports)"];
+repository [label="Repository contracts — repository\n11 «interface» *Repository + DataAccessException"];
+memory [label="Repository implementation — repository.memory\n11 InMemory*Repository", fillcolor="#e1f0ed"];
+model [label="Domain model — model\nentities, value objects, enums", fillcolor="#f4f4f4"];
+controller -> service [label="calls"];
+service -> repository [label="uses contracts"];
+memory -> repository [style=dashed, arrowhead=empty, label="implements"];
+controller -> model [style=dotted]; service -> model [style=dotted];
+repository -> model [style=dotted]; memory -> model [style=dotted];
+bootstrap -> controller [style=dashed, label="creates"];
+bootstrap -> service [style=dashed, label="injects repositories"];
+bootstrap -> memory [style=dashed, label="creates one each"];
+{rank=same; repository; memory;}
+}

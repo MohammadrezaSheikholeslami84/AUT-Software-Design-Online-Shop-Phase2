@@ -1,0 +1,17 @@
+digraph request_add_to_cart {
+graph [fontname="Helvetica", fontsize=11, bgcolor="white"];
+node [fontname="Helvetica", fontsize=10, shape=box, style="rounded,filled", fillcolor="#eef4f9", color="#315775"];
+edge [fontname="Helvetica", fontsize=9, color="#315775"];
+rankdir=LR; nodesep=0.3;
+user [shape=oval, label="Customer\n(console)", fillcolor="#ffffff"];
+ctl [label="CartController.show\nreads product ID and quantity\nrejects \"two\": must be a whole number"];
+svc [label="CartService.addProduct\nAccessControl: signed-in customer\nCatalogService: product available\nrule: 1 ≤ quantity ≤ stock"];
+cartRepo [label="CartRepository\nfindByOwnerId / save", fillcolor="#e1f0ed"];
+prodRepo [label="ProductRepository\nfindById", fillcolor="#e1f0ed"];
+user -> ctl [label="1 input"];
+ctl -> svc [label="2 addProduct(session, id, qty)"];
+svc -> prodRepo [label="3 lookup"];
+svc -> cartRepo [label="4 load, 5 save"];
+svc -> ctl [style=dashed, label="6 result / DomainException"];
+ctl -> user [style=dashed, label="7 cart or error message"];
+}
