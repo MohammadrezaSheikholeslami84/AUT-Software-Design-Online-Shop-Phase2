@@ -6,18 +6,20 @@ import ir.ac.aut.onlineshop.model.Money;
 import ir.ac.aut.onlineshop.model.Product;
 import ir.ac.aut.onlineshop.model.ShoppingCart;
 import ir.ac.aut.onlineshop.model.User;
+import ir.ac.aut.onlineshop.repository.CartRepository;
 import java.util.List;
+import java.util.Objects;
 
 /** Only the authenticated cart owner may issue cart commands. */
 public final class CartService {
-    private final CartData data;
+    private final CartRepository carts;
     private final AccessControl access;
     private final CatalogService catalog;
 
-    CartService(CartData data, AccessControl access, CatalogService catalog) {
-        this.data = data;
-        this.access = access;
-        this.catalog = catalog;
+    CartService(CartRepository carts, AccessControl access, CatalogService catalog) {
+        this.carts = Objects.requireNonNull(carts, "carts");
+        this.access = Objects.requireNonNull(access, "access");
+        this.catalog = Objects.requireNonNull(catalog, "catalog");
     }
 
     public void addProduct(String sessionToken, String productId, int quantity) {
@@ -27,6 +29,7 @@ public final class CartService {
             throw new DomainException("Requested cart quantity exceeds available stock");
         }
         cart.addProduct(product, quantity);
+        carts.save(cart);
     }
 
     public CartView view(String sessionToken) {
@@ -41,19 +44,26 @@ public final class CartService {
             throw new DomainException("Quantity must be at least one and within stock");
         }
         cart.changeQuantity(productId, newQuantity);
+        carts.save(cart);
     }
 
     public void removeProduct(String sessionToken, String productId) {
-        ownCart(sessionToken).removeProduct(productId);
+        ShoppingCart cart = ownCart(sessionToken);
+        cart.removeProduct(productId);
+        carts.save(cart);
     }
 
     public void clear(String sessionToken) {
-        ownCart(sessionToken).clear();
+        ShoppingCart cart = ownCart(sessionToken);
+        cart.clear();
+        carts.save(cart);
     }
 
+    /** The caller's own cart; every customer receives one at registration. */
     ShoppingCart ownCart(String sessionToken) {
         User user = access.requireCustomer(sessionToken);
-        return data.findCart(user.id());
+        return carts.findByOwnerId(user.id())
+                .orElseThrow(() -> new DomainException("Cart not found"));
     }
 
     /** Immutable, non-sensitive cart representation; no price may be supplied by CLI. */

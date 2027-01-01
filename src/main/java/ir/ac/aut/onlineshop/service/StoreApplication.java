@@ -60,7 +60,7 @@ public final class StoreApplication {
         ReviewRepository reviewRepository = new InMemoryReviewRepository();
         RatingRepository ratingRepository = new InMemoryRatingRepository();
         InventoryChangeRepository inventoryRepository = new InMemoryInventoryChangeRepository();
-        InMemoryStore store = new InMemoryStore(cartRepository, orderRepository);
+        InMemoryStore store = new InMemoryStore(orderRepository);
         AccessControl access = new AccessControl(userRepository, sessionRepository);
         PasswordHasher hasher = new Pbkdf2PasswordHasher();
         RecoveryService recovery = new RecoveryService(userRepository, sessionRepository,
@@ -77,7 +77,7 @@ public final class StoreApplication {
                 SortOption.HIGHEST_RATED, Comparator.comparingDouble(ProductView::averageRating).reversed()));
         catalog = new CatalogService(categoryRepository, productRepository, ratingRepository,
                 reviewRepository, orderRepository, inventoryRepository, clock, access, sorter);
-        carts = new CartService(store, access, catalog);
+        carts = new CartService(cartRepository, access, catalog);
         inventory = new InventoryService(productRepository, orderRepository, inventoryRepository,
                 clock, access, catalog);
         orders = new OrderService(store, clock, access, carts, inventory, catalog);

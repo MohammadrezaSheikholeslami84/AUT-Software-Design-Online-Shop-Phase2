@@ -2,28 +2,19 @@ package ir.ac.aut.onlineshop.service;
 
 import ir.ac.aut.onlineshop.model.Order;
 import ir.ac.aut.onlineshop.model.PaymentAttempt;
-import ir.ac.aut.onlineshop.model.ShoppingCart;
-import ir.ac.aut.onlineshop.repository.CartRepository;
 import ir.ac.aut.onlineshop.repository.OrderRepository;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
 /** Package-private in-memory implementation detail, NOT an independent architectural layer. */
-final class InMemoryStore implements CartData, OrderData, PaymentData {
+final class InMemoryStore implements OrderData, PaymentData {
     private final Map<String, PaymentAttempt> payments = new LinkedHashMap<>();
-    private final CartRepository carts;
     private final OrderRepository orders;
 
-    /** Carts and orders are already kept by the shared repositories the migrated services use. */
-    InMemoryStore(CartRepository carts, OrderRepository orders) {
-        this.carts = carts;
+    /** Orders are already kept by the shared repository the migrated services use. */
+    InMemoryStore(OrderRepository orders) {
         this.orders = orders;
-    }
-
-    @Override
-    public ShoppingCart findCart(String key) {
-        return carts.findByOwnerId(key).orElse(null);
     }
 
     @Override
