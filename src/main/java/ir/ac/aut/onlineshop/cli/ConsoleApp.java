@@ -1,8 +1,8 @@
 package ir.ac.aut.onlineshop.cli;
 
+import ir.ac.aut.onlineshop.bootstrap.StoreApplication;
 import ir.ac.aut.onlineshop.model.DomainException;
 import ir.ac.aut.onlineshop.model.Role;
-import ir.ac.aut.onlineshop.service.StoreApplication;
 import java.io.IOException;
 
 /** Wires the terminal menus and dispatches according to the current session. */
