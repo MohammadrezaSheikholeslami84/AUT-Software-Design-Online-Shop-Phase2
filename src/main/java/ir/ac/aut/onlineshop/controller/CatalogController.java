@@ -1,10 +1,14 @@
 package ir.ac.aut.onlineshop.controller;
 
+import ir.ac.aut.onlineshop.model.Money;
+import ir.ac.aut.onlineshop.model.ProductDraft;
 import ir.ac.aut.onlineshop.model.ProductFilter;
+import ir.ac.aut.onlineshop.model.ProductUpdate;
 import ir.ac.aut.onlineshop.model.SortOption;
 import ir.ac.aut.onlineshop.service.CatalogService;
 import ir.ac.aut.onlineshop.service.ReviewService;
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
@@ -86,5 +90,37 @@ final class CatalogController {
 
     void showAllForAdministrator(String sessionToken) {
         printProducts(catalog.allForAdministrator(sessionToken));
+    }
+
+    void createCategory(String sessionToken) throws IOException {
+        System.out.println("Category ID: "
+                + catalog.createCategory(sessionToken, terminal.ask("Category name")));
+    }
+
+    void createProduct(String sessionToken) throws IOException {
+        printCategories();
+        ProductDraft draft = new ProductDraft(terminal.ask("Name"), terminal.ask("Description"),
+                terminal.money("Price"), terminal.ask("Brand"), terminal.ask("Category ID"),
+                terminal.images("Comma-separated image URLs (optional)"), terminal.number("Initial stock"));
+        String id = catalog.createProduct(sessionToken, draft);
+        System.out.println("Product created: " + id);
+    }
+
+    void editProduct(String sessionToken) throws IOException {
+        String id = terminal.ask("Existing product ID");
+        var previous = catalog.administrativeDetails(sessionToken, id);
+        ProductUpdate update = new ProductUpdate(terminal.defaulted("Name", previous.name()),
+                terminal.defaulted("Description", previous.description()),
+                new Money(new BigDecimal(terminal.defaulted("Price", previous.price().toString()))),
+                terminal.defaulted("Brand", previous.brand()),
+                terminal.defaulted("Category ID", previous.category().id()),
+                terminal.images("New image URLs (blank = none)"));
+        catalog.editProduct(sessionToken, id, update);
+        System.out.println("Product updated (inventory is managed separately)");
+    }
+
+    void deactivateProduct(String sessionToken) throws IOException {
+        catalog.deactivateProduct(sessionToken, terminal.ask("Product ID"));
+        System.out.println("Product is now inactive");
     }
 }

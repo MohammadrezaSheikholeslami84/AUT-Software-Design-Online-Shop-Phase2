@@ -33,9 +33,10 @@ public final class ConsoleApp {
         CartController cart = new CartController(carts, terminal);
         OrderController orders = new OrderController(accounts, orderService, cart, terminal);
         PaymentController payments = new PaymentController(paymentService, sandboxGateway, terminal);
+        InventoryController inventory = new InventoryController(inventoryService, terminal);
         guest = new GuestMenu(account, catalog, terminal);
         customer = new CustomerMenu(account, catalog, cart, orders, payments, terminal);
-        admin = new AdminMenu(catalogService, inventoryService, catalog, orders, account, terminal);
+        admin = new AdminMenu(catalog, inventory, orders, account, terminal);
     }
 
     public void run() {
