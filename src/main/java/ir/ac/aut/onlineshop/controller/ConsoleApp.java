@@ -57,6 +57,11 @@ public final class ConsoleApp {
             } catch (IOException exception) {
                 System.err.println("Cannot read terminal: " + exception.getMessage());
                 running = false;
+            } catch (RuntimeException failure) {
+                // For example a repository that could not read or write its data. The
+                // operation did not complete, so nothing is reported as found or saved.
+                System.out.println("Error: the operation could not be completed: "
+                        + failure.getMessage());
             }
         }
     }
