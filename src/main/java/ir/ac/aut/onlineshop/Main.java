@@ -1,12 +1,11 @@
 package ir.ac.aut.onlineshop;
 
-import ir.ac.aut.onlineshop.cli.ConsoleApp;
+import ir.ac.aut.onlineshop.bootstrap.StoreApplication;
 import ir.ac.aut.onlineshop.model.Money;
 import ir.ac.aut.onlineshop.model.ProductDraft;
-import ir.ac.aut.onlineshop.service.StoreApplication;
 import java.util.List;
 
-/** Main entry point; only constructs dependencies and demo seed data. */
+/** Main entry point; only composes the layers, seeds demo data and starts the console. */
 public final class Main {
     private Main() {
     }
@@ -23,6 +22,6 @@ public final class Main {
                 Money.of("49.50"), "Demo", books, List.of(), 25));
         app.accounts().logout(administratorSession);
         System.out.println("DEMO ADMIN LOGIN: admin@demo.local / AdminPass123");
-        new ConsoleApp(app).run();
+        app.newConsole().run();
     }
 }

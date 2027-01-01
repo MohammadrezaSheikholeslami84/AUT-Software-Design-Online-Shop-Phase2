@@ -13,46 +13,65 @@ import ir.ac.aut.onlineshop.model.ProductFilter;
 import ir.ac.aut.onlineshop.model.ProductUpdate;
 import ir.ac.aut.onlineshop.model.Rating;
 import ir.ac.aut.onlineshop.model.SortOption;
+import ir.ac.aut.onlineshop.repository.CategoryRepository;
+import ir.ac.aut.onlineshop.repository.InventoryChangeRepository;
+import ir.ac.aut.onlineshop.repository.OrderRepository;
+import ir.ac.aut.onlineshop.repository.ProductRepository;
+import ir.ac.aut.onlineshop.repository.RatingRepository;
+import ir.ac.aut.onlineshop.repository.ReviewRepository;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
-import java.util.Locale;
 import java.util.Objects;
 import java.util.UUID;
 
 /** Read-only public catalog plus restricted administrator operations. */
 public final class CatalogService {
     private static final int MAX_SEARCH_LENGTH = 100;
-    private final CatalogData data;
+    private final CategoryRepository categories;
+    private final ProductRepository products;
+    private final RatingRepository ratings;
+    private final ReviewRepository reviews;
+    private final OrderRepository orders;
+    private final InventoryChangeRepository inventoryChanges;
     private final Clock clock;
     private final AccessControl access;
     private final ProductSorter sorter;
 
-    CatalogService(CatalogData data, Clock clock, AccessControl access, ProductSorter sorter) {
-        this.data = data;
-        this.clock = clock;
-        this.access = access;
-        this.sorter = sorter;
+    public CatalogService(CategoryRepository categories, ProductRepository products,
+                          RatingRepository ratings, ReviewRepository reviews,
+                          OrderRepository orders, InventoryChangeRepository inventoryChanges,
+                          Clock clock, AccessControl access, ProductSorter sorter) {
+        this.categories = Objects.requireNonNull(categories, "categories");
+        this.products = Objects.requireNonNull(products, "products");
+        this.ratings = Objects.requireNonNull(ratings, "ratings");
+        this.reviews = Objects.requireNonNull(reviews, "reviews");
+        this.orders = Objects.requireNonNull(orders, "orders");
+        this.inventoryChanges = Objects.requireNonNull(inventoryChanges, "inventoryChanges");
+        this.clock = Objects.requireNonNull(clock, "clock");
+        this.access = Objects.requireNonNull(access, "access");
+        this.sorter = Objects.requireNonNull(sorter, "sorter");
     }
 
     public String createCategory(String administratorToken, String name) {
         access.requireAdministrator(administratorToken);
-        if (name != null && data.listCategories().stream()
-                .anyMatch(category -> category.name().equalsIgnoreCase(name.trim()))) {
+        if (name != null && categories.findByName(name).isPresent()) {
             throw new DomainException("Category name already exists");
         }
         Category category = new Category(UUID.randomUUID().toString(), name);
-        data.saveCategory(category);
+        categories.save(category);
         return category.id();
     }
 
     public void deactivateCategory(String administratorToken, String categoryId) {
         access.requireAdministrator(administratorToken);
-        requireCategory(categoryId).deactivate();
+        Category category = requireCategory(categoryId);
+        category.deactivate();
+        categories.save(category);
     }
 
     public List<CategoryView> activeCategories() {
-        return data.listCategories().stream().filter(Category::isActive)
+        return categories.findAll().stream().filter(Category::isActive)
                 .map(c -> new CategoryView(c.id(), c.name())).toList();
     }
 
@@ -61,10 +80,10 @@ public final class CatalogService {
         Objects.requireNonNull(draft);
         requireActiveCategory(draft.categoryId());
         Product product = new Product(UUID.randomUUID().toString(), draft, clock.instant());
-        data.saveProduct(product);
-        data.appendInventoryChange(new InventoryChange(UUID.randomUUID().toString(),
-                product.id(), product.stock(), product.stock(), InventoryChangeReason.CREATE_PRODUCT, actor,
-                clock.instant()));
+        products.save(product);
+        inventoryChanges.append(new InventoryChange(UUID.randomUUID().toString(),
+                product.id(), product.stock(), product.stock(), InventoryChangeReason.CREATE_PRODUCT,
+                actor, clock.instant()));
         return product.id();
     }
 
@@ -72,17 +91,21 @@ public final class CatalogService {
         access.requireAdministrator(administratorToken);
         Objects.requireNonNull(update);
         requireActiveCategory(update.categoryId());
-        requireProduct(productId).update(update);
+        Product product = requireProduct(productId);
+        product.update(update);
+        products.save(product);
     }
 
     public void deactivateProduct(String administratorToken, String productId) {
         access.requireAdministrator(administratorToken);
-        requireProduct(productId).deactivate();
+        Product product = requireProduct(productId);
+        product.deactivate();
+        products.save(product);
     }
 
     public ProductView productDetails(String productId) {
         Product product = requireProduct(productId);
-        if (!product.isActive() || !requireCategory(product.categoryId()).isActive()) {
+        if (!isPublished(product)) {
             throw new DomainException("Product is inactive");
         }
         return project(product);
@@ -106,11 +129,7 @@ public final class CatalogService {
         if (term == null || term.length() > MAX_SEARCH_LENGTH) {
             throw new IllegalArgumentException("Search text must contain at most 100 characters");
         }
-        String query = term.trim().toLowerCase(Locale.ROOT);
-        return data.listProducts().stream().filter(Product::isActive)
-                .filter(p -> requireCategory(p.categoryId()).isActive())
-                .filter(p -> (p.name() + " " + p.description() + " " + p.brand())
-                        .toLowerCase(Locale.ROOT).contains(query))
+        return products.findByKeyword(term).stream().filter(this::isPublished)
                 .map(this::project).toList();
     }
 
@@ -119,17 +138,7 @@ public final class CatalogService {
         if (criteria.categoryId() != null) {
             requireActiveCategory(criteria.categoryId());
         }
-        return data.listProducts().stream().filter(Product::isActive)
-                .filter(p -> requireCategory(p.categoryId()).isActive())
-                .filter(p -> criteria.categoryId() == null
-                        || criteria.categoryId().equals(p.categoryId()))
-                .filter(p -> criteria.minPrice() == null
-                        || p.price().compareTo(criteria.minPrice()) >= 0)
-                .filter(p -> criteria.maxPrice() == null
-                        || p.price().compareTo(criteria.maxPrice()) <= 0)
-                .filter(p -> criteria.brand() == null || criteria.brand().isBlank()
-                        || p.brand().equalsIgnoreCase(criteria.brand()))
-                .filter(p -> !criteria.inStockOnly() || p.stock() > 0)
+        return products.findMatching(criteria).stream().filter(this::isPublished)
                 .map(this::project)
                 .filter(p -> criteria.minRating() == null
                         || p.averageRating() >= criteria.minRating())
@@ -142,23 +151,26 @@ public final class CatalogService {
 
     public List<ProductView> allForAdministrator(String administratorToken) {
         access.requireAdministrator(administratorToken);
-        return data.listProducts().stream().map(this::project).toList();
+        return products.findAll().stream().map(this::project).toList();
     }
 
+    /** The single rule for "this product exists", shared by every service. */
     Product requireProduct(String productId) {
-        Product product = data.findProduct(productId);
-        if (product == null) {
-            throw new DomainException("Product not found");
-        }
-        return product;
+        return products.findById(productId)
+                .orElseThrow(() -> new DomainException("Product not found"));
     }
 
+    /** The single rule for "this product can be bought", shared by cart, order and stock. */
     Product requireAvailableProduct(String productId) {
         Product product = requireProduct(productId);
-        if (!product.isActive() || !requireCategory(product.categoryId()).isActive()) {
+        if (!isPublished(product)) {
             throw new DomainException("Product is not available for purchase");
         }
         return product;
+    }
+
+    private boolean isPublished(Product product) {
+        return product.isActive() && requireCategory(product.categoryId()).isActive();
     }
 
     private Category requireActiveCategory(String categoryId) {
@@ -170,21 +182,16 @@ public final class CatalogService {
     }
 
     private Category requireCategory(String categoryId) {
-        Category category = data.findCategory(categoryId);
-        if (category == null) {
-            throw new DomainException("Category not found");
-        }
-        return category;
+        return categories.findById(categoryId)
+                .orElseThrow(() -> new DomainException("Category not found"));
     }
 
     private ProductView project(Product product) {
         Category category = requireCategory(product.categoryId());
-        List<Rating> productRatings = data.listRatings().stream()
-                .filter(r -> r.productId().equals(product.id())).toList();
-        double average = productRatings.stream().mapToInt(Rating::score).average().orElse(0);
-        long reviewCount = data.listReviews().stream()
-                .filter(r -> r.productId().equals(product.id())).count();
-        long sold = data.listOrders().stream().filter(o -> o.status() == OrderStatus.PAID)
+        double average = ratings.findByProductId(product.id()).stream()
+                .mapToInt(Rating::score).average().orElse(0);
+        long reviewCount = reviews.countByProductId(product.id());
+        long sold = orders.findByStatus(OrderStatus.PAID).stream()
                 .flatMap(o -> o.lines().stream())
                 .filter(line -> line.productId().equals(product.id()))
                 .mapToLong(OrderLine::quantity).sum();

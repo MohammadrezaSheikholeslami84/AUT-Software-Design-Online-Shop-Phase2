@@ -15,3 +15,6 @@ esac
 java -ea -cp "$classpath" ir.ac.aut.onlineshop.AcceptanceTests
 java -ea -cp "$classpath" ir.ac.aut.onlineshop.service.DesignContractTests
 java -ea -cp "$classpath" ir.ac.aut.onlineshop.repository.memory.RepositoryContractTests
+java -ea -cp "$classpath" ir.ac.aut.onlineshop.service.ServiceLayerTests
+java -ea -cp "$classpath" ir.ac.aut.onlineshop.ControllerLayerTests
+java -ea -cp "$classpath" ir.ac.aut.onlineshop.LayerDependencyTests

@@ -1,13 +1,14 @@
-package ir.ac.aut.onlineshop.cli;
+package ir.ac.aut.onlineshop.controller;
 
 import ir.ac.aut.onlineshop.service.CartService;
 import java.io.IOException;
 
-final class CartMenu {
+/** US15-US19: the customer's own cart. */
+final class CartController {
     private final CartService carts;
     private final Terminal terminal;
 
-    CartMenu(CartService carts, Terminal terminal) {
+    CartController(CartService carts, Terminal terminal) {
         this.carts = carts;
         this.terminal = terminal;
     }

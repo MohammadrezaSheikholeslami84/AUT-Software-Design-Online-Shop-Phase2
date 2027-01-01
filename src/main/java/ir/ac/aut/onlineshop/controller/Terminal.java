@@ -1,13 +1,18 @@
-package ir.ac.aut.onlineshop.cli;
+package ir.ac.aut.onlineshop.controller;
 
 import ir.ac.aut.onlineshop.model.Money;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.List;
 
+/**
+ * Reads console input and checks its FORM only: presence, whole numbers, amounts and lists.
+ * Whether a value is allowed by the store's rules is decided by the services.
+ */
 final class Terminal {
     private final BufferedReader reader = new BufferedReader(
             new InputStreamReader(System.in, StandardCharsets.UTF_8));
@@ -32,21 +37,25 @@ final class Terminal {
     }
 
     int number(String prompt) throws IOException {
-        return Integer.parseInt(ask(prompt));
+        return parseWholeNumber(prompt, ask(prompt));
     }
 
     Integer optionalInt(String prompt) throws IOException {
         String value = optional(prompt);
-        return value == null ? null : Integer.valueOf(value);
+        return value == null ? null : parseWholeNumber(prompt, value);
     }
 
     Money money(String prompt) throws IOException {
-        return Money.of(ask(prompt));
+        return parseMoney(prompt, ask(prompt));
     }
 
     Money optionalMoney(String prompt) throws IOException {
         String value = optional(prompt);
-        return value == null ? null : Money.of(value);
+        return value == null ? null : parseMoney(prompt, value);
+    }
+
+    Money defaultedMoney(String prompt, Money previous) throws IOException {
+        return parseMoney(prompt, defaulted(prompt, previous.toString()));
     }
 
     boolean yesNo(String prompt) throws IOException {
@@ -57,5 +66,23 @@ final class Terminal {
         String raw = optional(prompt);
         return raw == null ? List.of() : Arrays.stream(raw.split(","))
                 .map(String::trim).filter(s -> !s.isBlank()).toList();
+    }
+
+    private static int parseWholeNumber(String prompt, String value) {
+        try {
+            return Integer.parseInt(value);
+        } catch (NumberFormatException notANumber) {
+            throw new IllegalArgumentException(prompt + " must be a whole number", notANumber);
+        }
+    }
+
+    private static Money parseMoney(String prompt, String value) {
+        BigDecimal amount;
+        try {
+            amount = new BigDecimal(value);
+        } catch (NumberFormatException notAnAmount) {
+            throw new IllegalArgumentException(prompt + " must be a decimal amount", notAnAmount);
+        }
+        return new Money(amount);
     }
 }
