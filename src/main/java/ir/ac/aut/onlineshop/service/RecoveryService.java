@@ -15,7 +15,7 @@ import java.util.Objects;
 import java.util.UUID;
 
 /** Manages backup codes, recovery authorization and session invalidation. */
-final class RecoveryService {
+public final class RecoveryService {
     private static final Duration RECOVERY_VALIDITY = Duration.ofMinutes(15);
     private final UserRepository users;
     private final SessionRepository sessions;
@@ -25,9 +25,9 @@ final class RecoveryService {
     private final PasswordHasher hasher;
     private final SecureRandom recoveryRandom = new SecureRandom();
 
-    RecoveryService(UserRepository users, SessionRepository sessions,
-                    RecoveryChallengeRepository challenges, Clock clock,
-                    AccessControl access, PasswordHasher hasher) {
+    public RecoveryService(UserRepository users, SessionRepository sessions,
+                           RecoveryChallengeRepository challenges, Clock clock,
+                           AccessControl access, PasswordHasher hasher) {
         this.users = Objects.requireNonNull(users, "users");
         this.sessions = Objects.requireNonNull(sessions, "sessions");
         this.challenges = Objects.requireNonNull(challenges, "challenges");

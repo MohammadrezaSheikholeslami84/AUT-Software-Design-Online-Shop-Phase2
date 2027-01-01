@@ -26,9 +26,9 @@ public final class InventoryService {
     private final AccessControl access;
     private final CatalogService catalog;
 
-    InventoryService(ProductRepository products, OrderRepository orders,
-                     InventoryChangeRepository changes, Clock clock,
-                     AccessControl access, CatalogService catalog) {
+    public InventoryService(ProductRepository products, OrderRepository orders,
+                            InventoryChangeRepository changes, Clock clock,
+                            AccessControl access, CatalogService catalog) {
         this.products = Objects.requireNonNull(products, "products");
         this.orders = Objects.requireNonNull(orders, "orders");
         this.changes = Objects.requireNonNull(changes, "changes");

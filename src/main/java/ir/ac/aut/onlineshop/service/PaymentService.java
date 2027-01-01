@@ -23,8 +23,8 @@ public final class PaymentService {
     private final InventoryService inventory;
     private final PaymentGateway gateway;
 
-    PaymentService(PaymentRepository payments, Clock clock, OrderService orders,
-                   InventoryService inventory, PaymentGateway gateway) {
+    public PaymentService(PaymentRepository payments, Clock clock, OrderService orders,
+                          InventoryService inventory, PaymentGateway gateway) {
         this.payments = Objects.requireNonNull(payments, "payments");
         this.clock = Objects.requireNonNull(clock, "clock");
         this.orders = Objects.requireNonNull(orders, "orders");

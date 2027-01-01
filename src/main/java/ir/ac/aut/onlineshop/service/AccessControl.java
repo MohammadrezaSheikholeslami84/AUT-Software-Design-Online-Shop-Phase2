@@ -12,11 +12,11 @@ import java.util.Objects;
  * Shared authorization rules used by every service. A session token, never a user ID sent
  * by the controller, identifies the caller.
  */
-final class AccessControl {
+public final class AccessControl {
     private final UserRepository users;
     private final SessionRepository sessions;
 
-    AccessControl(UserRepository users, SessionRepository sessions) {
+    public AccessControl(UserRepository users, SessionRepository sessions) {
         this.users = Objects.requireNonNull(users, "users");
         this.sessions = Objects.requireNonNull(sessions, "sessions");
     }

@@ -25,9 +25,9 @@ public final class AccountService {
     private final PasswordHasher hasher;
     private final RecoveryService recovery;
 
-    AccountService(UserRepository users, SessionRepository sessions, CartRepository carts,
-                   Clock clock, AccessControl access, PasswordHasher hasher,
-                   RecoveryService recovery) {
+    public AccountService(UserRepository users, SessionRepository sessions, CartRepository carts,
+                          Clock clock, AccessControl access, PasswordHasher hasher,
+                          RecoveryService recovery) {
         this.users = Objects.requireNonNull(users, "users");
         this.sessions = Objects.requireNonNull(sessions, "sessions");
         this.carts = Objects.requireNonNull(carts, "carts");
@@ -43,8 +43,8 @@ public final class AccountService {
         return createUser(fullName, email, phone, password, Role.CUSTOMER).id();
     }
 
-    /** Package-private startup-only seed; not part of the public customer API. */
-    String bootstrapAdministrator(String fullName, String email, String password) {
+    /** Startup-only seed called by the composition root; no controller exposes it. */
+    public String bootstrapAdministrator(String fullName, String email, String password) {
         validateContacts(email, null, null);
         return createUser(fullName, email, null, password, Role.ADMINISTRATOR).id();
     }

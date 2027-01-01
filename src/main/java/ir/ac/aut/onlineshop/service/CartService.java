@@ -16,7 +16,7 @@ public final class CartService {
     private final AccessControl access;
     private final CatalogService catalog;
 
-    CartService(CartRepository carts, AccessControl access, CatalogService catalog) {
+    public CartService(CartRepository carts, AccessControl access, CatalogService catalog) {
         this.carts = Objects.requireNonNull(carts, "carts");
         this.access = Objects.requireNonNull(access, "access");
         this.catalog = Objects.requireNonNull(catalog, "catalog");

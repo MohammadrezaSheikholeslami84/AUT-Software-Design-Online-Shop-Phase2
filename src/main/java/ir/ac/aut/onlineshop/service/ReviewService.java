@@ -23,9 +23,9 @@ public final class ReviewService {
     private final AccessControl access;
     private final CatalogService catalog;
 
-    ReviewService(ReviewRepository reviews, RatingRepository ratings,
-                  OrderRepository orders, Clock clock, AccessControl access,
-                  CatalogService catalog) {
+    public ReviewService(ReviewRepository reviews, RatingRepository ratings,
+                         OrderRepository orders, Clock clock, AccessControl access,
+                         CatalogService catalog) {
         this.reviews = Objects.requireNonNull(reviews, "reviews");
         this.ratings = Objects.requireNonNull(ratings, "ratings");
         this.orders = Objects.requireNonNull(orders, "orders");

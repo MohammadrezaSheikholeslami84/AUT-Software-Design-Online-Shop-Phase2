@@ -1,5 +1,6 @@
 package ir.ac.aut.onlineshop;
 
+import ir.ac.aut.onlineshop.bootstrap.StoreApplication;
 import ir.ac.aut.onlineshop.cli.ConsoleApp;
 import ir.ac.aut.onlineshop.model.Address;
 import ir.ac.aut.onlineshop.model.AddressDetails;
@@ -20,7 +21,6 @@ import ir.ac.aut.onlineshop.model.Role;
 import ir.ac.aut.onlineshop.model.SortOption;
 import ir.ac.aut.onlineshop.model.User;
 import ir.ac.aut.onlineshop.service.SimulatedPaymentGateway;
-import ir.ac.aut.onlineshop.service.StoreApplication;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;

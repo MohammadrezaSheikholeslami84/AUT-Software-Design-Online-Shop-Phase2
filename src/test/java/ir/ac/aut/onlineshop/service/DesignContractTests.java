@@ -1,5 +1,6 @@
 package ir.ac.aut.onlineshop.service;
 
+import ir.ac.aut.onlineshop.bootstrap.StoreApplication;
 import ir.ac.aut.onlineshop.model.AddressDetails;
 import ir.ac.aut.onlineshop.model.DomainException;
 import ir.ac.aut.onlineshop.model.InventoryChangeReason;

@@ -1,4 +1,4 @@
-package ir.ac.aut.onlineshop.service;
+package ir.ac.aut.onlineshop.bootstrap;
 
 import ir.ac.aut.onlineshop.model.SortOption;
 import ir.ac.aut.onlineshop.repository.CartRepository;
@@ -23,14 +23,32 @@ import ir.ac.aut.onlineshop.repository.memory.InMemoryRecoveryChallengeRepositor
 import ir.ac.aut.onlineshop.repository.memory.InMemoryReviewRepository;
 import ir.ac.aut.onlineshop.repository.memory.InMemorySessionRepository;
 import ir.ac.aut.onlineshop.repository.memory.InMemoryUserRepository;
+import ir.ac.aut.onlineshop.service.AccessControl;
+import ir.ac.aut.onlineshop.service.AccountService;
+import ir.ac.aut.onlineshop.service.CartService;
+import ir.ac.aut.onlineshop.service.CatalogService;
 import ir.ac.aut.onlineshop.service.CatalogService.ProductView;
+import ir.ac.aut.onlineshop.service.InventoryService;
+import ir.ac.aut.onlineshop.service.OrderService;
+import ir.ac.aut.onlineshop.service.PasswordHasher;
+import ir.ac.aut.onlineshop.service.PaymentGateway;
+import ir.ac.aut.onlineshop.service.PaymentService;
+import ir.ac.aut.onlineshop.service.Pbkdf2PasswordHasher;
+import ir.ac.aut.onlineshop.service.ProductSorter;
+import ir.ac.aut.onlineshop.service.RecoveryService;
+import ir.ac.aut.onlineshop.service.ReviewService;
+import ir.ac.aut.onlineshop.service.SimulatedPaymentGateway;
 import java.time.Clock;
 import java.util.Comparator;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
-/** Composition root shared by tests and CLI, without third-party frameworks. */
+/**
+ * Composition root, the only place that knows concrete classes.
+ * It creates ONE instance of each repository implementation, passes the same instance to
+ * every service that reads or writes that data, and hands the services to the controllers.
+ */
 public final class StoreApplication {
     private final AccountService accounts;
     private final CatalogService catalog;
@@ -52,6 +70,8 @@ public final class StoreApplication {
     public StoreApplication(Clock clock, PaymentGateway gateway) {
         Objects.requireNonNull(clock, "clock");
         this.gateway = Objects.requireNonNull(gateway, "gateway");
+
+        // Repository layer: one shared in-memory instance per kind of data.
         UserRepository userRepository = new InMemoryUserRepository();
         SessionRepository sessionRepository = new InMemorySessionRepository();
         RecoveryChallengeRepository challengeRepository = new InMemoryRecoveryChallengeRepository();
@@ -59,10 +79,12 @@ public final class StoreApplication {
         ProductRepository productRepository = new InMemoryProductRepository();
         CartRepository cartRepository = new InMemoryCartRepository();
         OrderRepository orderRepository = new InMemoryOrderRepository();
+        PaymentRepository paymentRepository = new InMemoryPaymentRepository();
         ReviewRepository reviewRepository = new InMemoryReviewRepository();
         RatingRepository ratingRepository = new InMemoryRatingRepository();
         InventoryChangeRepository inventoryRepository = new InMemoryInventoryChangeRepository();
-        PaymentRepository paymentRepository = new InMemoryPaymentRepository();
+
+        // Service layer: each service receives the repository contracts it needs.
         AccessControl access = new AccessControl(userRepository, sessionRepository);
         PasswordHasher hasher = new Pbkdf2PasswordHasher();
         RecoveryService recovery = new RecoveryService(userRepository, sessionRepository,

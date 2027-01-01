@@ -38,10 +38,10 @@ public final class CatalogService {
     private final AccessControl access;
     private final ProductSorter sorter;
 
-    CatalogService(CategoryRepository categories, ProductRepository products,
-                   RatingRepository ratings, ReviewRepository reviews,
-                   OrderRepository orders, InventoryChangeRepository inventoryChanges,
-                   Clock clock, AccessControl access, ProductSorter sorter) {
+    public CatalogService(CategoryRepository categories, ProductRepository products,
+                          RatingRepository ratings, ReviewRepository reviews,
+                          OrderRepository orders, InventoryChangeRepository inventoryChanges,
+                          Clock clock, AccessControl access, ProductSorter sorter) {
         this.categories = Objects.requireNonNull(categories, "categories");
         this.products = Objects.requireNonNull(products, "products");
         this.ratings = Objects.requireNonNull(ratings, "ratings");

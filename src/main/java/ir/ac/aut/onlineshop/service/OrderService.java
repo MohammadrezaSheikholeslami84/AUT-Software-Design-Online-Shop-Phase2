@@ -34,9 +34,9 @@ public final class OrderService {
     private final InventoryService inventory;
     private final CatalogService catalog;
 
-    OrderService(OrderRepository orders, PaymentRepository payments, Clock clock,
-                 AccessControl access, CartService carts, InventoryService inventory,
-                 CatalogService catalog) {
+    public OrderService(OrderRepository orders, PaymentRepository payments, Clock clock,
+                        AccessControl access, CartService carts, InventoryService inventory,
+                        CatalogService catalog) {
         this.orders = Objects.requireNonNull(orders, "orders");
         this.payments = Objects.requireNonNull(payments, "payments");
         this.clock = Objects.requireNonNull(clock, "clock");

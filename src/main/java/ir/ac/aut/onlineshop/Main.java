@@ -1,9 +1,9 @@
 package ir.ac.aut.onlineshop;
 
+import ir.ac.aut.onlineshop.bootstrap.StoreApplication;
 import ir.ac.aut.onlineshop.cli.ConsoleApp;
 import ir.ac.aut.onlineshop.model.Money;
 import ir.ac.aut.onlineshop.model.ProductDraft;
-import ir.ac.aut.onlineshop.service.StoreApplication;
 import java.util.List;
 
 /** Main entry point; only constructs dependencies and demo seed data. */
