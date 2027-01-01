@@ -43,6 +43,17 @@ public final class AccountService {
         return createUser(fullName, email, phone, password, Role.CUSTOMER).id();
     }
 
+    /**
+     * Registration as offered to a new customer: creates the account and its first
+     * single-use recovery code in one use case, without opening a login session.
+     */
+    public Registration registerWithRecoveryCode(
+            String fullName, String email, String phone, String password) {
+        validateContacts(email, phone, null);
+        User user = createUser(fullName, email, phone, password, Role.CUSTOMER);
+        return new Registration(user.id(), recovery.issueRecoveryCodeFor(user));
+    }
+
     /** Startup-only seed called by the composition root; no controller exposes it. */
     public String bootstrapAdministrator(String fullName, String email, String password) {
         validateContacts(email, null, null);
@@ -148,5 +159,9 @@ public final class AccountService {
 
     /** Public profile projection deliberately excludes passwords and private addresses. */
     public record Profile(String id, String fullName, String email, String phone, Role role) {
+    }
+
+    /** Result of registration: the new account and its recovery code, shown once. */
+    public record Registration(String userId, String recoveryCode) {
     }
 }
