@@ -1,44 +1,44 @@
-# Phase-one requirements retained in phase two
+# Requirements traceability — phase 3 layered architecture
 
-Trace to the official first-part brief (US01–US36, pp. 2–19). These are implementation and regression-test references, not a claim of exhaustive test coverage of every possible input. The original scenarios and assertions remain. Payment fixtures now inject their gateway explicitly. The listed scenario groups passed.
+Trace to the official first-part brief (US01–US36). Phase 3 adds no feature: each story keeps its service entry point and acceptance scenarios, and is now also traced to the controller that receives its input and the repository operations that serve its data. These are implementation and regression-test references, not a claim of exhaustive coverage of every possible input. All listed scenario groups passed.
 
-| Story | Requirement and key constraints | Implementing entry points | Acceptance scenario group |
-|---|---|---|---|
-| US01 | Registration; contact required and unique, valid format, hashed password | AccountService.register, User, PasswordHasher | identityAndAddresses |
-| US02 | Valid login; reject empty/incorrect credentials | AccountService.login, AccessControl | identityAndAddresses |
-| US03 | Logout invalidates session | AccountService.logout, AccessControl | identityAndAddresses, cartsAndOwnership |
-| US04 | Recover via registered contact and proof | AccountService → RecoveryService | identityAndAddresses, recoveryExpiration, recoveryCodeLifecycle, consoleRegistrationAndRecovery |
-| US05 | View profile without password | AccountService.viewProfile, Profile | identityAndAddresses |
-| US06 | Update valid profile; reject duplicate contacts | AccountService.updateProfile, User | identityAndAddresses |
-| US07 | Add/edit/remove own valid addresses | AccountService address methods, User, AddressDetails | identityAndAddresses |
-| US08 | Browse active products, nonnegative price and stock | CatalogService.browse, Product, Money | catalogAndFiltering |
-| US09 | Product details, category, images, stock, rating/reviews | CatalogService.productDetails, ReviewService.reviewsForProduct | catalogAndFiltering, inventoryReviewsAndAdmin |
-| US10 | Search active products, length ≤100, empty result handling | CatalogService.search, CatalogMenu.printProducts | catalogAndFiltering |
-| US11 | Filter by valid category, price, brand, rating and stock | CatalogService.filter, ProductFilter | catalogAndFiltering, catalogVariants |
-| US12 | Five supported sort options | CatalogService.sort, ProductSorter, SortOption | catalogAndFiltering, catalogVariants |
-| US13 | Active categories with valid names | CatalogService.activeCategories, Category | catalogAndFiltering, customerCatalogMenu |
-| US14 | Active products of existing category; empty result | CatalogService.productsInCategory | catalogAndFiltering, customerCatalogMenu |
-| US15 | Add product, combine quantities, respect stock | CartService.addProduct, ShoppingCart | cartsAndOwnership |
-| US16 | Own authenticated cart and server-calculated total | CartService.view, ShoppingCart.total | cartsAndOwnership |
-| US17 | Change own quantity, 1 to available stock | CartService.changeQuantity | cartsAndOwnership |
-| US18 | Remove existing own item | CartService.removeProduct | cartsAndOwnership |
-| US19 | Clear own cart; zero items and total | CartService.clear, ShoppingCart.clear | cartsAndOwnership |
-| US20 | Checkout, nonempty owned cart, current stock and price | OrderService.beginCheckout, confirmCheckout, InventoryService.reserve | checkoutAndPayment, atomicCheckoutReservation, checkoutUsesCurrentPrice |
-| US21 | Choose own shipping address | OrderService.selectShippingAddress, User.requireAddress | checkoutAndPayment |
-| US22 | Server-computed immutable final amount | Order.amount, OrderService.myOrder, OrderMenu.checkout | checkoutAndPayment, checkoutUsesCurrentPrice |
-| US23 | Pay server amount; cannot pay paid order twice | PaymentService.requestPayment, verifyGatewayResult | checkoutAndPayment, gatewayVerificationAndRetry |
-| US24 | Failed attempt; unpaid order; retry when eligible | PaymentService.verifyGatewayResult, requestPayment | gatewayVerificationAndRetry, deferredGatewayReconciliation |
-| US25 | Trusted verification; exact amount; no duplicate confirmation | PaymentService.verifyGatewayResult, PaymentGateway | gatewayVerificationAndRetry, deferredGatewayReconciliation |
-| US26 | Customer order history with statuses | OrderService.myOrders | checkoutAndPayment |
-| US27 | Own existing order details and snapshots | OrderService.myOrder, OrderView | checkoutAndPayment, integrityAndIsolation |
-| US28 | Admin-only current stock, nonnegative | InventoryService.viewInventory | inventoryReviewsAndAdmin |
-| US29 | Admin-only stock changes, audit, no negative stock | InventoryService.adjustStock, stockHistory, Product.adjustStock | inventoryReviewsAndAdmin, reservationReleaseBoundaries |
-| US30 | Purchased product, nonempty bounded review, authenticated buyer | ReviewService.submitReview, Review | inventoryReviewsAndAdmin |
-| US31 | Purchased product and rating 1–5 | ReviewService.rateProduct, Rating | inventoryReviewsAndAdmin |
-| US32 | Valid reviews, no sensitive author details | ReviewService.reviewsForProduct, ReviewView | inventoryReviewsAndAdmin |
-| US33 | Admin product creation with valid category, name, price and stock | CatalogService.createProduct, ProductDraft | catalogAndFiltering |
-| US34 | Admin product edit with validation | CatalogService.editProduct, ProductUpdate | catalogAndFiltering, integrityAndIsolation |
-| US35 | Admin deactivate; prevent purchase; preserve historical orders | CatalogService.deactivateProduct, requireAvailableProduct, OrderLine | catalogAndFiltering, integrityAndIsolation |
-| US36 | Admin view/filter orders, exclude sensitive payment data | OrderService.allOrders, administrativeOrder, OrderView | inventoryReviewsAndAdmin |
+| Story | Requirement and key constraints | Controller | Service | Repository operations | Acceptance scenario group |
+|---|---|---|---|---|---|
+| US01 | Registration; contact required and unique, valid format, hashed password | AccountController.register | AccountService.register / registerWithRecoveryCode, User, PasswordHasher | UserRepository.findByEmail/findByPhone/save, CartRepository.save | identityAndAddresses |
+| US02 | Valid login; reject empty/incorrect credentials | AccountController.login | AccountService.login, AccessControl | UserRepository.findByContact, SessionRepository.save | identityAndAddresses |
+| US03 | Logout invalidates session | AccountController.logout | AccountService.logout, AccessControl | SessionRepository.findByToken/save | identityAndAddresses, cartsAndOwnership |
+| US04 | Recover via registered contact and proof | AccountController.recoverPassword, issueRecoveryCode | AccountService → RecoveryService | UserRepository, RecoveryChallengeRepository, SessionRepository.findByUserId | identityAndAddresses, recoveryExpiration, recoveryCodeLifecycle, consoleRegistrationAndRecovery |
+| US05 | View profile without password | AccountController.showProfile | AccountService.viewProfile, Profile | UserRepository.findById | identityAndAddresses |
+| US06 | Update valid profile; reject duplicate contacts | AccountController.updateProfile | AccountService.updateProfile, User | UserRepository.findByEmail/findByPhone/save | identityAndAddresses |
+| US07 | Add/edit/remove own valid addresses | AccountController.addressMenu | AccountService address methods, User, AddressDetails | UserRepository.save | identityAndAddresses |
+| US08 | Browse active products, nonnegative price and stock | CatalogController.browse | CatalogService.browse, Product, Money | ProductRepository.findByKeyword, CategoryRepository.findById | catalogAndFiltering |
+| US09 | Product details, category, images, stock, rating/reviews | CatalogController.showProductDetails | CatalogService.productDetails, ReviewService.reviewsForProduct | ProductRepository.findById, RatingRepository, ReviewRepository, OrderRepository.findByStatus | catalogAndFiltering, inventoryReviewsAndAdmin |
+| US10 | Search active products, length ≤100, empty result handling | CatalogController.search | CatalogService.search | ProductRepository.findByKeyword | catalogAndFiltering |
+| US11 | Filter by valid category, price, brand, rating and stock | CatalogController.catalogFilters | CatalogService.filter, ProductFilter | ProductRepository.findMatching, RatingRepository.findByProductId | catalogAndFiltering, catalogVariants |
+| US12 | Five supported sort options | CatalogController.catalogFilters | CatalogService.sort, ProductSorter, SortOption | ProductRepository, OrderRepository.findByStatus, RatingRepository | catalogAndFiltering, catalogVariants |
+| US13 | Active categories with valid names | CatalogController.printCategories | CatalogService.activeCategories, Category | CategoryRepository.findAll | catalogAndFiltering, customerCatalogMenu |
+| US14 | Active products of existing category; empty result | CatalogController.showProductsInCategory | CatalogService.productsInCategory | CategoryRepository.findById, ProductRepository.findMatching | catalogAndFiltering, customerCatalogMenu |
+| US15 | Add product, combine quantities, respect stock | CartController.show | CartService.addProduct, ShoppingCart | CartRepository.findByOwnerId/save, ProductRepository.findById | cartsAndOwnership |
+| US16 | Own authenticated cart and server-calculated total | CartController.printCart | CartService.view, ShoppingCart.total | CartRepository.findByOwnerId | cartsAndOwnership |
+| US17 | Change own quantity, 1 to available stock | CartController.show | CartService.changeQuantity | CartRepository, ProductRepository.findById | cartsAndOwnership |
+| US18 | Remove existing own item | CartController.show | CartService.removeProduct | CartRepository | cartsAndOwnership |
+| US19 | Clear own cart; zero items and total | CartController.show | CartService.clear, ShoppingCart.clear | CartRepository | cartsAndOwnership |
+| US20 | Checkout, nonempty owned cart, current stock and price | OrderController.checkout | OrderService.beginCheckout, confirmCheckout, InventoryService.reserve (address rule now here) | OrderRepository.save, CartRepository.save, ProductRepository.save, InventoryChangeRepository.append | checkoutAndPayment, atomicCheckoutReservation, checkoutUsesCurrentPrice |
+| US21 | Choose own shipping address | OrderController.checkout | OrderService.selectShippingAddress, User.requireAddress | OrderRepository.findById/save, UserRepository.findById | checkoutAndPayment |
+| US22 | Server-computed immutable final amount | OrderController.checkout | Order.amount, OrderService.myOrder | OrderRepository.findById | checkoutAndPayment, checkoutUsesCurrentPrice |
+| US23 | Pay server amount; cannot pay paid order twice | PaymentController.show | PaymentService.requestPayment, verifyGatewayResult | PaymentRepository.findByOrderIdAndStatus/findByGatewayReference/save | checkoutAndPayment, gatewayVerificationAndRetry |
+| US24 | Failed attempt; unpaid order; retry when eligible | PaymentController.show | PaymentService.verifyGatewayResult, requestPayment | PaymentRepository, OrderRepository.save, ProductRepository.save | gatewayVerificationAndRetry, deferredGatewayReconciliation |
+| US25 | Trusted verification; exact amount; no duplicate confirmation | PaymentController.show | PaymentService.verifyGatewayResult, PaymentGateway | PaymentRepository.findByGatewayReference/save, OrderRepository.save | gatewayVerificationAndRetry, deferredGatewayReconciliation |
+| US26 | Customer order history with statuses | OrderController.myOrders | OrderService.myOrders | OrderRepository.findByCustomerId | checkoutAndPayment |
+| US27 | Own existing order details and snapshots | OrderController.myOrders | OrderService.myOrder, OrderView | OrderRepository.findById | checkoutAndPayment, integrityAndIsolation |
+| US28 | Admin-only current stock, nonnegative | InventoryController.show | InventoryService.viewInventory | ProductRepository.findAll | inventoryReviewsAndAdmin |
+| US29 | Admin-only stock changes, audit, no negative stock | InventoryController.show | InventoryService.adjustStock, stockHistory, Product.adjustStock | ProductRepository.save, OrderRepository.findWithReservedStock, InventoryChangeRepository | inventoryReviewsAndAdmin, reservationReleaseBoundaries |
+| US30 | Purchased product, nonempty bounded review, authenticated buyer | CatalogController.submitReview | ReviewService.submitReview, Review | OrderRepository.findByCustomerId, ReviewRepository.save | inventoryReviewsAndAdmin |
+| US31 | Purchased product and rating 1–5 | CatalogController.submitRating | ReviewService.rateProduct, Rating | OrderRepository.findByCustomerId, RatingRepository.save | inventoryReviewsAndAdmin |
+| US32 | Valid reviews, no sensitive author details | CatalogController.showProductDetails | ReviewService.reviewsForProduct, ReviewView | ReviewRepository.findByProductId | inventoryReviewsAndAdmin |
+| US33 | Admin product creation with valid category, name, price and stock | CatalogController.createProduct | CatalogService.createProduct, ProductDraft | CategoryRepository.findById, ProductRepository.save, InventoryChangeRepository.append | catalogAndFiltering |
+| US34 | Admin product edit with validation | CatalogController.editProduct | CatalogService.editProduct, ProductUpdate | ProductRepository.findById/save | catalogAndFiltering, integrityAndIsolation |
+| US35 | Admin deactivate; prevent purchase; preserve historical orders | CatalogController.deactivateProduct | CatalogService.deactivateProduct, requireAvailableProduct, OrderLine | ProductRepository.findById/save | catalogAndFiltering, integrityAndIsolation |
+| US36 | Admin view/filter orders, exclude sensitive payment data | OrderController.administratorOrders | OrderService.allOrders, administrativeOrder, OrderView | OrderRepository.findAll/findByStatus/findById | inventoryReviewsAndAdmin |
 
-Extra existing scenarios check cancellation, stock reservation capacity, recovery token expiry, delayed settlement, payment refresh, and model invariants. No new external dependencies are introduced. The first-phase in-memory behavior and demonstration-only gateway remain intentional limitations.
+Phase-three tests add `RepositoryContractTests` (repository contracts), `ServiceLayerTests` (constructor injection, shared repositories, data-access failures), `ControllerLayerTests` (input form checks and rules moved into services) and `LayerDependencyTests` (one-way dependencies). The in-memory behaviour and the demonstration-only gateway remain intentional limitations.

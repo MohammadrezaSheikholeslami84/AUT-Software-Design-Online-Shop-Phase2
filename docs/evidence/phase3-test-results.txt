@@ -1,0 +1,86 @@
+Phase 3 test results
+Command: ./scripts/test.sh (OpenJDK 21.0.13.1, Linux)
+Date: 2027-01-01
+
+PASS: US01-US07 identity, recovery, addresses
+PASS: US08-US14, US33-US35 product catalog
+PASS: US15-US19 carts and access control
+PASS: US20-US27 payment & order lifecycle
+PASS: US28-US32, US36 inventory & reviews & admin
+PASS: US23-US25 payment mismatch, retries and idempotency
+PASS: Integrity: snapshot, negative input, oversell
+PASS: Domain modeling: entity identity, value equality, model invariants
+PASS: CLI: signed-in category browsing and payment history access
+PASS: Catalog: all sort keys, rating filter, inactive category
+PASS: US24-US25: delayed settlement, authenticated refresh, idempotency
+PASS: US29: reservation capacity, complete failure release, overflow guards
+PASS: US20: multi-product checkout must not partially reserve inventory
+PASS: US04: recovery token expiry, replacement, and one-time authorization
+PASS: CLI: refresh an existing settled payment without a new charge
+PASS: US29: paid orders consume reservations and preserve stock capacity
+PASS: US20-US22: checkout charges the current product price
+PASS: Order cancellation releases reserved stock (customer and administrator)
+PASS: US04: recovery code replacement, isolation and one-time use
+PASS: CLI: registration shows a recovery code that resets the password once
+PASS: CLI: declining checkout cancels the draft and keeps the cart
+PASS: CLI: enum choices work under different locales
+PASS: 22 scenarios; 258 assertions
+PASS: 6 design scenarios; 63 checks
+PASS: users: empty lookups, save/find, contact queries
+PASS: sessions and recovery challenges
+PASS: categories: name lookup and snapshots
+PASS: products: keyword and attribute queries
+PASS: carts: one per owner
+PASS: orders: customer, status and reservation queries
+PASS: payments: reference and order queries
+PASS: reviews, ratings and inventory audit
+PASS: failure is not an empty result
+PASS: 9 repository scenarios; 73 checks
+PASS: CartService: owner-only commands saved through CartRepository
+PASS: CartService: stock and availability rules
+PASS: OrderService: checkout needs a delivery address
+PASS: AccountService: registration issues a recovery code without a session
+PASS: Shared repository instance: stock change seen by every service
+PASS: Data access failure is not treated as 'not found'
+PASS: 6 service scenarios; 29 checks
+PASS: malformed numbers are rejected by the controller
+PASS: malformed amounts are rejected by the controller
+PASS: checkout address rule now comes from OrderService
+PASS: registration leaves no signed-in session
+PASS: 4 controller scenarios; 10 checks
+PASS: controller depends on service and model only
+PASS: service depends on repository contracts and model only
+PASS: repository contracts depend on the model only
+PASS: in-memory repositories depend on contracts and model only
+PASS: model depends on no other layer
+PASS: only the composition root knows repository implementations
+PASS: services receive repository interfaces through constructors
+PASS: 7 layer scenarios; 208 checks
+
+CLI smoke check: browse, categories, admin login, inventory list, logout, exit
+DEMO ADMIN LOGIN: admin@demo.local / AdminPass123
+Online Store | AUT Software Design | In-memory demonstration
+
+GUEST: 1 Register | 2 Login | 3 Recover password | 4 Products | 5 Search | 6 Filter/sort | 7 Categories | 8 Product details | 9 Category products | 0 Exit
+Choice: <id> | Laptop | 1500.00 | stock=10 | rating=0.00 | active=true
+<id> | Algorithms Book | 49.50 | stock=25 | rating=0.00 | active=true
+
+GUEST: 1 Register | 2 Login | 3 Recover password | 4 Products | 5 Search | 6 Filter/sort | 7 Categories | 8 Product details | 9 Category products | 0 Exit
+Choice: <id> | Electronics
+<id> | Books
+
+GUEST: 1 Register | 2 Login | 3 Recover password | 4 Products | 5 Search | 6 Filter/sort | 7 Categories | 8 Product details | 9 Category products | 0 Exit
+Choice: Email or mobile: Password: Logged in successfully
+
+ADMIN: 1 Create category | 2 Categories | 3 Create product | 4 Edit product | 5 Deactivate product | 6 Inventory | 7 Orders | 8 All products | 9 Logout
+Choice: Inventory: 1 List | 2 Adjust | 3 Audit history
+Choice: <id>: 25
+<id>: 10
+
+ADMIN: 1 Create category | 2 Categories | 3 Create product | 4 Edit product | 5 Deactivate product | 6 Inventory | 7 Orders | 8 All products | 9 Logout
+Choice: Logged out
+
+GUEST: 1 Register | 2 Login | 3 Recover password | 4 Products | 5 Search | 6 Filter/sort | 7 Categories | 8 Product details | 9 Category products | 0 Exit
+Choice: 
+
+[exit code 0]
