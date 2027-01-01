@@ -2,11 +2,23 @@ package ir.ac.aut.onlineshop.service;
 
 import ir.ac.aut.onlineshop.model.SortOption;
 import ir.ac.aut.onlineshop.repository.CartRepository;
+import ir.ac.aut.onlineshop.repository.CategoryRepository;
+import ir.ac.aut.onlineshop.repository.InventoryChangeRepository;
+import ir.ac.aut.onlineshop.repository.OrderRepository;
+import ir.ac.aut.onlineshop.repository.ProductRepository;
+import ir.ac.aut.onlineshop.repository.RatingRepository;
 import ir.ac.aut.onlineshop.repository.RecoveryChallengeRepository;
+import ir.ac.aut.onlineshop.repository.ReviewRepository;
 import ir.ac.aut.onlineshop.repository.SessionRepository;
 import ir.ac.aut.onlineshop.repository.UserRepository;
 import ir.ac.aut.onlineshop.repository.memory.InMemoryCartRepository;
+import ir.ac.aut.onlineshop.repository.memory.InMemoryCategoryRepository;
+import ir.ac.aut.onlineshop.repository.memory.InMemoryInventoryChangeRepository;
+import ir.ac.aut.onlineshop.repository.memory.InMemoryOrderRepository;
+import ir.ac.aut.onlineshop.repository.memory.InMemoryProductRepository;
+import ir.ac.aut.onlineshop.repository.memory.InMemoryRatingRepository;
 import ir.ac.aut.onlineshop.repository.memory.InMemoryRecoveryChallengeRepository;
+import ir.ac.aut.onlineshop.repository.memory.InMemoryReviewRepository;
 import ir.ac.aut.onlineshop.repository.memory.InMemorySessionRepository;
 import ir.ac.aut.onlineshop.repository.memory.InMemoryUserRepository;
 import ir.ac.aut.onlineshop.service.CatalogService.ProductView;
@@ -41,8 +53,14 @@ public final class StoreApplication {
         UserRepository userRepository = new InMemoryUserRepository();
         SessionRepository sessionRepository = new InMemorySessionRepository();
         RecoveryChallengeRepository challengeRepository = new InMemoryRecoveryChallengeRepository();
+        CategoryRepository categoryRepository = new InMemoryCategoryRepository();
+        ProductRepository productRepository = new InMemoryProductRepository();
         CartRepository cartRepository = new InMemoryCartRepository();
-        InMemoryStore store = new InMemoryStore(cartRepository);
+        OrderRepository orderRepository = new InMemoryOrderRepository();
+        ReviewRepository reviewRepository = new InMemoryReviewRepository();
+        RatingRepository ratingRepository = new InMemoryRatingRepository();
+        InventoryChangeRepository inventoryRepository = new InMemoryInventoryChangeRepository();
+        InMemoryStore store = new InMemoryStore(cartRepository, orderRepository);
         AccessControl access = new AccessControl(userRepository, sessionRepository);
         PasswordHasher hasher = new Pbkdf2PasswordHasher();
         RecoveryService recovery = new RecoveryService(userRepository, sessionRepository,
@@ -57,12 +75,15 @@ public final class StoreApplication {
                 SortOption.NEWEST, Comparator.comparing(ProductView::createdAt).reversed(),
                 SortOption.MOST_POPULAR, Comparator.comparingLong(ProductView::unitsSold).reversed(),
                 SortOption.HIGHEST_RATED, Comparator.comparingDouble(ProductView::averageRating).reversed()));
-        catalog = new CatalogService(store, clock, access, sorter);
+        catalog = new CatalogService(categoryRepository, productRepository, ratingRepository,
+                reviewRepository, orderRepository, inventoryRepository, clock, access, sorter);
         carts = new CartService(store, access, catalog);
-        inventory = new InventoryService(store, clock, access, catalog);
+        inventory = new InventoryService(productRepository, orderRepository, inventoryRepository,
+                clock, access, catalog);
         orders = new OrderService(store, clock, access, carts, inventory, catalog);
         payments = new PaymentService(store, clock, orders, inventory, gateway);
-        reviews = new ReviewService(store, clock, access, catalog);
+        reviews = new ReviewService(reviewRepository, ratingRepository, orderRepository, clock,
+                access, catalog);
     }
 
     public AccountService accounts() {
