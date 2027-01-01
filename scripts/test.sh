@@ -14,3 +14,4 @@ case "$(uname -s)" in
 esac
 java -ea -cp "$classpath" ir.ac.aut.onlineshop.AcceptanceTests
 java -ea -cp "$classpath" ir.ac.aut.onlineshop.service.DesignContractTests
+java -ea -cp "$classpath" ir.ac.aut.onlineshop.repository.memory.RepositoryContractTests
