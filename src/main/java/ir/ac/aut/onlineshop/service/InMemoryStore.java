@@ -6,6 +6,7 @@ import ir.ac.aut.onlineshop.model.Order;
 import ir.ac.aut.onlineshop.model.PaymentAttempt;
 import ir.ac.aut.onlineshop.model.Product;
 import ir.ac.aut.onlineshop.model.Rating;
+import ir.ac.aut.onlineshop.model.RecoveryChallenge;
 import ir.ac.aut.onlineshop.model.Review;
 import ir.ac.aut.onlineshop.model.Session;
 import ir.ac.aut.onlineshop.model.ShoppingCart;
