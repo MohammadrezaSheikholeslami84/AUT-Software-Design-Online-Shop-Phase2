@@ -1,5 +1,6 @@
 package ir.ac.aut.onlineshop.bootstrap;
 
+import ir.ac.aut.onlineshop.controller.ConsoleApp;
 import ir.ac.aut.onlineshop.model.SortOption;
 import ir.ac.aut.onlineshop.repository.CartRepository;
 import ir.ac.aut.onlineshop.repository.CategoryRepository;
@@ -109,6 +110,15 @@ public final class StoreApplication {
         payments = new PaymentService(paymentRepository, clock, orders, inventory, gateway);
         reviews = new ReviewService(reviewRepository, ratingRepository, orderRepository, clock,
                 access, catalog);
+    }
+
+    /**
+     * Controller layer: builds the console controllers on top of the services. A new console
+     * is created per call so that it reads the standard input current at that moment.
+     */
+    public ConsoleApp newConsole() {
+        return new ConsoleApp(accounts, catalog, carts, inventory, orders, payments, reviews,
+                sandboxGateway());
     }
 
     public AccountService accounts() {

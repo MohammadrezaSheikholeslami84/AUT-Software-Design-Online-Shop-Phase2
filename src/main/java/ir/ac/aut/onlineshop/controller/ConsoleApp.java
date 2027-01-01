@@ -1,27 +1,41 @@
 package ir.ac.aut.onlineshop.controller;
 
-import ir.ac.aut.onlineshop.bootstrap.StoreApplication;
 import ir.ac.aut.onlineshop.model.DomainException;
 import ir.ac.aut.onlineshop.model.Role;
+import ir.ac.aut.onlineshop.service.AccountService;
+import ir.ac.aut.onlineshop.service.CartService;
+import ir.ac.aut.onlineshop.service.CatalogService;
+import ir.ac.aut.onlineshop.service.InventoryService;
+import ir.ac.aut.onlineshop.service.OrderService;
+import ir.ac.aut.onlineshop.service.PaymentService;
+import ir.ac.aut.onlineshop.service.ReviewService;
+import ir.ac.aut.onlineshop.service.SimulatedPaymentGateway;
 import java.io.IOException;
+import java.util.Optional;
 
-/** Wires the terminal menus and dispatches according to the current session. */
+/**
+ * Console front controller: builds the controllers from the services it is given and
+ * dispatches each turn to the menu for the current session's role.
+ */
 public final class ConsoleApp {
     private final AccountController account;
     private final GuestMenu guest;
     private final CustomerMenu customer;
     private final AdminMenu admin;
 
-    public ConsoleApp(StoreApplication app) {
+    public ConsoleApp(AccountService accounts, CatalogService catalogService, CartService carts,
+                      InventoryService inventoryService, OrderService orderService,
+                      PaymentService paymentService, ReviewService reviews,
+                      Optional<SimulatedPaymentGateway> sandboxGateway) {
         Terminal terminal = new Terminal();
-        account = new AccountController(app.accounts(), terminal);
-        CatalogController catalog = new CatalogController(app.catalog(), app.reviews(), terminal);
-        CartController cart = new CartController(app.carts(), terminal);
-        OrderController orders = new OrderController(app.accounts(), app.orders(), cart, terminal);
-        PaymentController payments = new PaymentController(app.payments(), app.sandboxGateway(), terminal);
+        account = new AccountController(accounts, terminal);
+        CatalogController catalog = new CatalogController(catalogService, reviews, terminal);
+        CartController cart = new CartController(carts, terminal);
+        OrderController orders = new OrderController(accounts, orderService, cart, terminal);
+        PaymentController payments = new PaymentController(paymentService, sandboxGateway, terminal);
         guest = new GuestMenu(account, catalog, terminal);
         customer = new CustomerMenu(account, catalog, cart, orders, payments, terminal);
-        admin = new AdminMenu(app.catalog(), app.inventory(), catalog, orders, account, terminal);
+        admin = new AdminMenu(catalogService, inventoryService, catalog, orders, account, terminal);
     }
 
     public void run() {
