@@ -1,6 +1,5 @@
 package ir.ac.aut.onlineshop.controller;
 
-import ir.ac.aut.onlineshop.model.Money;
 import ir.ac.aut.onlineshop.model.ProductDraft;
 import ir.ac.aut.onlineshop.model.ProductFilter;
 import ir.ac.aut.onlineshop.model.ProductUpdate;
@@ -8,7 +7,6 @@ import ir.ac.aut.onlineshop.model.SortOption;
 import ir.ac.aut.onlineshop.service.CatalogService;
 import ir.ac.aut.onlineshop.service.ReviewService;
 import java.io.IOException;
-import java.math.BigDecimal;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
@@ -111,7 +109,7 @@ final class CatalogController {
         var previous = catalog.administrativeDetails(sessionToken, id);
         ProductUpdate update = new ProductUpdate(terminal.defaulted("Name", previous.name()),
                 terminal.defaulted("Description", previous.description()),
-                new Money(new BigDecimal(terminal.defaulted("Price", previous.price().toString()))),
+                terminal.defaultedMoney("Price", previous.price()),
                 terminal.defaulted("Brand", previous.brand()),
                 terminal.defaulted("Category ID", previous.category().id()),
                 terminal.images("New image URLs (blank = none)"));
