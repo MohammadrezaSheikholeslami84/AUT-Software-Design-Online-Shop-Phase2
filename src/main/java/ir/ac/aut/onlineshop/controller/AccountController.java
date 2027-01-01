@@ -1,18 +1,17 @@
-package ir.ac.aut.onlineshop.cli;
+package ir.ac.aut.onlineshop.controller;
 
-import ir.ac.aut.onlineshop.model.Address;
 import ir.ac.aut.onlineshop.model.AddressDetails;
 import ir.ac.aut.onlineshop.model.Role;
 import ir.ac.aut.onlineshop.service.AccountService;
 import java.io.IOException;
-import java.util.List;
 
-final class AccountMenu {
+/** US01-US07: registration, login, recovery, profile and addresses. */
+final class AccountController {
     private final AccountService accounts;
     private final Terminal terminal;
     private String sessionToken;
 
-    AccountMenu(AccountService accounts, Terminal terminal) {
+    AccountController(AccountService accounts, Terminal terminal) {
         this.accounts = accounts;
         this.terminal = terminal;
     }
@@ -22,15 +21,11 @@ final class AccountMenu {
         String email = terminal.optional("Email (optional)");
         String phone = terminal.optional("Mobile phone (optional)");
         String password = terminal.ask("Password (>=8 chars)");
-        String id = accounts.register(name, email, phone, password);
-        String enrollmentSession = accounts.login(email == null ? phone : email, password);
-        try {
-            System.out.println("Registered user: " + id);
-            System.out.println("SAVE this single-use recovery code in a private location: "
-                    + accounts.issueRecoveryCode(enrollmentSession));
-        } finally {
-            accounts.logout(enrollmentSession);
-        }
+        AccountService.Registration registration =
+                accounts.registerWithRecoveryCode(name, email, phone, password);
+        System.out.println("Registered user: " + registration.userId());
+        System.out.println("SAVE this single-use recovery code in a private location: "
+                + registration.recoveryCode());
     }
 
     void login() throws IOException {

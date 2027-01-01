@@ -42,7 +42,11 @@ public final class RecoveryService {
      * EFFECTS: returns a new high-entropy backup code ONCE; only its digest is saved.
      */
     public String issueRecoveryCode(String sessionToken) {
-        User user = access.requireAuthenticated(sessionToken);
+        return issueRecoveryCodeFor(access.requireAuthenticated(sessionToken));
+    }
+
+    /** Same effects as issueRecoveryCode, for an account that was just created. */
+    String issueRecoveryCodeFor(User user) {
         byte[] bytes = new byte[32];
         recoveryRandom.nextBytes(bytes);
         String code = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);

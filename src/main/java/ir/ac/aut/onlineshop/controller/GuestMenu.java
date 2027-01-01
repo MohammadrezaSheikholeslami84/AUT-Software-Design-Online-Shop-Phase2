@@ -1,13 +1,14 @@
-package ir.ac.aut.onlineshop.cli;
+package ir.ac.aut.onlineshop.controller;
 
 import java.io.IOException;
 
+/** Navigation for visitors who are not signed in. */
 final class GuestMenu {
-    private final AccountMenu account;
-    private final CatalogMenu catalog;
+    private final AccountController account;
+    private final CatalogController catalog;
     private final Terminal terminal;
 
-    GuestMenu(AccountMenu account, CatalogMenu catalog, Terminal terminal) {
+    GuestMenu(AccountController account, CatalogController catalog, Terminal terminal) {
         this.account = account;
         this.catalog = catalog;
         this.terminal = terminal;
